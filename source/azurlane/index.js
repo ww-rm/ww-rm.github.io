@@ -134,7 +134,7 @@ function render(timestamp) {
 
         context.clear(context.COLOR_BUFFER_BIT);
 
-        // 对象按 M、T、B 从上到下排列，其他层置底；倒序绘制以先渲染底层。
+        // 对象按无后缀、M、T、B 从上到下排列；倒序绘制以先渲染底层。
         for (let i = spineObjects.length - 1; i >= 0; i--) {
             let obj = spineObjects[i];
             if (obj.renderError) continue;
@@ -185,9 +185,9 @@ function compareAlphabetically(a, b) {
 function getSpineLayerOrder(skelName) {
     const name = skelName.replace(/\.[^.]+$/, "");
     const match = name.match(/_?([MTB])\d*$/i);
-    if (!match) return 3;
+    if (!match) return 0;
 
-    return { M: 0, T: 1, B: 2 }[match[1].toUpperCase()];
+    return { M: 1, T: 2, B: 3 }[match[1].toUpperCase()];
 }
 
 /** 加载指定皮肤资源 */
