@@ -176,6 +176,10 @@ function addLoadingError(state, path, message) {
     console.error("资源加载失败:", path, message);
 }
 
+function compareAlphabetically(a, b) {
+    return a.localeCompare(b, "zh-CN", { sensitivity: "base" }) || a.localeCompare(b);
+}
+
 function getSpineLayerOrder(skelName) {
     const name = skelName.replace(/\.[^.]+$/, "");
     const match = name.match(/_?([MTB])\d*$/i);
@@ -193,6 +197,7 @@ function loadSkin(skinName) {
         document.getElementById("current-loading").textContent = "未找到该皮肤资源";
         return;
     }
+    const skinDisplayName = `${skinMeta.shipChName}（${skinMeta.skinChName || skinName}）`;
 
     if (loadTask) {
         clearInterval(loadTask);
@@ -250,7 +255,7 @@ function loadSkin(skinName) {
     });
 
     document.getElementById("current-loading").textContent =
-        `正在准备资源: ${skinMeta.skinChName || skinName}`;
+        `正在准备资源: ${skinDisplayName}`;
     loadTask = setInterval(function () {
         if (activeSkinName !== skinName) return;
         if (!manager.isLoadingComplete()) {
@@ -261,7 +266,7 @@ function loadSkin(skinName) {
             let loadedMb = (progress.loaded / 1048576).toFixed(2);
             let totalMb = (progress.total / 1048576).toFixed(2);
             document.getElementById("current-loading").textContent =
-                `正在加载 ${skinMeta.skinChName || skinName} (${completed}/${resources.length}项, ${loadedMb}/${totalMb}MB)`;
+                `正在加载 ${skinDisplayName} (${completed}/${resources.length}项, ${loadedMb}/${totalMb}MB)`;
             return;
         }
 
@@ -307,10 +312,10 @@ function loadSkin(skinName) {
         const errorCount = Object.keys(state.errors).length;
         if (loadedSpines.length === 0) {
             document.getElementById("current-loading").textContent =
-                `加载失败: ${skinMeta.skinChName || skinName} (${errorCount || "骨骼资源无效"})`;
+                `加载失败: ${skinDisplayName} (${errorCount || "骨骼资源无效"})`;
         } else if (errorCount > 0) {
             document.getElementById("current-loading").textContent =
-                `已加载 ${skinMeta.skinChName || skinName}，但有 ${errorCount} 项资源异常`;
+                `已加载 ${skinDisplayName}，但有 ${errorCount} 项资源异常`;
         } else {
             document.getElementById("current-loading").textContent = "";
         }
@@ -326,7 +331,12 @@ function selectShip(shipName, preferredSkinName) {
     }
 
     skinSelect.innerHTML = "";
-    ship.skins.forEach(skinName => {
+    const skinNames = ship.skins.slice().sort((a, b) => {
+        const aName = ASSET_MAPPING[a].skinChName || a;
+        const bName = ASSET_MAPPING[b].skinChName || b;
+        return compareAlphabetically(aName, bName) || a.localeCompare(b);
+    });
+    skinNames.forEach(skinName => {
         const option = document.createElement("option");
         option.value = skinName;
         option.textContent = ASSET_MAPPING[skinName].skinChName || skinName;
@@ -460,8 +470,9 @@ function setAnimationList() {
     if (spineObjects.length <= 0) return;
 
     let animationNames = spineObjects[0].animations;
+    let sortedAnimationNames = animationNames.slice().sort(compareAlphabetically);
 
-    animationNames.forEach(name => {
+    sortedAnimationNames.forEach(name => {
         let option = document.createElement("option");
         option.value = name;
         option.textContent = name;
