@@ -24,7 +24,7 @@ type: azurlane-spinepainting
 <link rel="stylesheet" href="index.css">
 {% endraw %}
 
-## 皮肤列表 (点击名称切换预览)
+## 舰船列表 (点击舰船选择皮肤)
 
 {% raw %}
 <div class="filter-skin">
@@ -41,6 +41,10 @@ type: azurlane-spinepainting
     <div class="control-item">
         <label>当前预览:</label>
         <span id="current-shipname">无</span>
+    </div>
+    <div class="control-item">
+        <label for="skin-select">皮肤选择:</label>
+        <select id="skin-select"></select>
     </div>
     <div class="control-item">
         <label>动画设置:</label>

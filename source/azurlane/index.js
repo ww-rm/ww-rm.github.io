@@ -6,8 +6,9 @@ const MAX_FRAME_DELTA = 0.1;
 const BGCOLOR_DARK = [0.17, 0.26, 0.44, 1];
 const BGCOLOR_LIGHT = [0.55, 0.77, 0.86, 1];
 
-/** @type {Object<string, {chName: string, shipName: string, prefix: string, spines: Array<Object>}>} */
+/** @type {Object<string, {shipName: string, shipChName: string, skinChName: string, prefix: string, spines: Array<Object>}>} */
 let ASSET_MAPPING = null;
+let SHIP_MAPPING = null;
 let ASSET_PREFIX = "/azurlane_spinepainting/";
 let DEFAULT_SKIN = "buli_super";
 
@@ -16,6 +17,9 @@ let canvas = document.getElementById("canvas-spine");
 
 /** @type {HTMLSelectElement} */
 let animationSelect = document.getElementById("animation-select");
+
+/** @type {HTMLSelectElement} */
+let skinSelect = document.getElementById("skin-select");
 
 /** @type {RenderingContext} */
 let context = null;
@@ -128,7 +132,7 @@ function render(timestamp) {
 
         context.clear(context.COLOR_BUFFER_BIT);
 
-        // 倒序渲染所有骨骼动画
+        // 对象按 M、T、B 从上到下排列，其他层置底；倒序绘制以先渲染底层。
         for (let i = spineObjects.length - 1; i >= 0; i--) {
             let obj = spineObjects[i];
             if (obj.renderError) continue;
@@ -170,6 +174,14 @@ function render(timestamp) {
 function addLoadingError(state, path, message) {
     state.errors[path] = message;
     console.error("资源加载失败:", path, message);
+}
+
+function getSpineLayerOrder(skelName) {
+    const name = skelName.replace(/\.[^.]+$/, "");
+    const match = name.match(/_?([MTB])\d*$/i);
+    if (!match) return 3;
+
+    return { M: 0, T: 1, B: 2 }[match[1].toUpperCase()];
 }
 
 /** 加载指定皮肤资源 */
@@ -237,7 +249,8 @@ function loadSkin(skinName) {
         }
     });
 
-    document.getElementById("current-loading").textContent = `正在准备资源: ${skinMeta.chName}`;
+    document.getElementById("current-loading").textContent =
+        `正在准备资源: ${skinMeta.skinChName || skinName}`;
     loadTask = setInterval(function () {
         if (activeSkinName !== skinName) return;
         if (!manager.isLoadingComplete()) {
@@ -248,7 +261,7 @@ function loadSkin(skinName) {
             let loadedMb = (progress.loaded / 1048576).toFixed(2);
             let totalMb = (progress.total / 1048576).toFixed(2);
             document.getElementById("current-loading").textContent =
-                `正在加载 ${skinMeta.chName} (${completed}/${resources.length}项, ${loadedMb}/${totalMb}MB)`;
+                `正在加载 ${skinMeta.skinChName || skinName} (${completed}/${resources.length}项, ${loadedMb}/${totalMb}MB)`;
             return;
         }
 
@@ -258,7 +271,13 @@ function loadSkin(skinName) {
         }
 
         const loadedSpines = [];
-        skinMeta.spines.forEach((spineData, index) => {
+        const orderedSpines = skinMeta.spines
+            .map((spineData, index) => ({ spineData: spineData, index: index }))
+            .sort((a, b) =>
+                getSpineLayerOrder(a.spineData.skelName) - getSpineLayerOrder(b.spineData.skelName) ||
+                a.index - b.index
+            );
+        orderedSpines.forEach(({ spineData, index }) => {
             let skelFileData = manager.get(spineData.skelUrl);
             let atlasFileData = manager.get(spineData.atlasUrl);
             if (!skelFileData || !atlasFileData) return;
@@ -281,24 +300,56 @@ function loadSkin(skinName) {
         spineObjects = loadedSpines;
         resize();
         setAnimationList();
-        document.getElementById("current-shipname").textContent = skinMeta.chName;
+        if (loadedSpines.length > 0) {
+            document.getElementById("current-shipname").textContent = skinMeta.shipChName;
+        }
 
         const errorCount = Object.keys(state.errors).length;
         if (loadedSpines.length === 0) {
             document.getElementById("current-loading").textContent =
-                `加载失败: ${skinMeta.chName} (${errorCount || "骨骼资源无效"})`;
+                `加载失败: ${skinMeta.skinChName || skinName} (${errorCount || "骨骼资源无效"})`;
         } else if (errorCount > 0) {
             document.getElementById("current-loading").textContent =
-                `已加载 ${skinMeta.chName}，但有 ${errorCount} 项资源异常`;
+                `已加载 ${skinMeta.skinChName || skinName}，但有 ${errorCount} 项资源异常`;
         } else {
             document.getElementById("current-loading").textContent = "";
         }
     }, 100);
 }
 
-/** 链接点击事件 */
-function changeSkinHandler(event) {
-    loadSkin(event.target.getAttribute("data-key"));
+/** 选择舰船并更新其皮肤列表 */
+function selectShip(shipName, preferredSkinName) {
+    const ship = SHIP_MAPPING[shipName];
+    if (!ship) {
+        console.error("舰船索引不存在:", shipName);
+        return;
+    }
+
+    skinSelect.innerHTML = "";
+    ship.skins.forEach(skinName => {
+        const option = document.createElement("option");
+        option.value = skinName;
+        option.textContent = ASSET_MAPPING[skinName].skinChName || skinName;
+        skinSelect.appendChild(option);
+    });
+
+    const skinName = ship.skins.includes(preferredSkinName)
+        ? preferredSkinName
+        : ship.skins.includes(activeSkinName)
+            ? activeSkinName
+            : ship.skins[0];
+    skinSelect.value = skinName;
+    loadSkin(skinName);
+}
+
+/** 舰船列表点击事件 */
+function changeShipHandler(event) {
+    selectShip(event.currentTarget.getAttribute("data-key"));
+}
+
+/** 皮肤选择事件 */
+function skinSelectChange(event) {
+    loadSkin(event.target.value);
 }
 
 /** canvas 缩放事件 */
@@ -495,13 +546,6 @@ function createAssetMapping(indexData) {
                 continue;
             }
 
-            let skinChName = skinData.chName;
-            if (skinChName === shipData.chName) {
-                skinChName = "";
-            } else if (skinChName.endsWith(".改")) {
-                skinChName = "改";
-            }
-
             const spines = skinData.spines.filter(spineData => {
                 const valid = spineData && typeof spineData.skelName === "string" &&
                     typeof spineData.atlasName === "string" && Array.isArray(spineData.pages) &&
@@ -520,7 +564,8 @@ function createAssetMapping(indexData) {
 
             mapping[skinName] = {
                 shipName: shipName,
-                chName: shipData.chName + (skinChName ? `_${skinChName}` : ""),
+                shipChName: shipData.chName,
+                skinChName: skinData.chName,
                 spines: spines
             };
         }
@@ -576,15 +621,26 @@ function main() {
         }
     }
 
-    // 生成皮肤列表
+    // 按舰船分组皮肤，并生成按字母排序的舰船列表
+    SHIP_MAPPING = Object.create(null);
+    for (const [skinName, skin] of Object.entries(ASSET_MAPPING)) {
+        if (!SHIP_MAPPING[skin.shipName]) {
+            SHIP_MAPPING[skin.shipName] = {
+                chName: skin.shipChName,
+                skins: []
+            };
+        }
+        SHIP_MAPPING[skin.shipName].skins.push(skinName);
+    }
+
     let container = document.getElementById("shipnames-container");
-    for (let key of Object.keys(ASSET_MAPPING).sort()) {
-        let value = ASSET_MAPPING[key];
+    for (let key of Object.keys(SHIP_MAPPING).sort()) {
+        let value = SHIP_MAPPING[key];
         let link = document.createElement("a");
         link.href = "javascript:void(0);";
         link.textContent = value.chName;
         link.setAttribute("data-key", key);
-        link.onclick = changeSkinHandler;
+        link.onclick = changeShipHandler;
         container.appendChild(link);
     }
 
@@ -628,12 +684,14 @@ function main() {
 
     // 控制面板事件绑定
     animationSelect.onchange = animationSelectChange;
+    skinSelect.onchange = skinSelectChange;
     document.getElementsByName("bgcolor").forEach((radio) => {
         radio.onchange = backgroundColorChange;
     })
 
     // 加载一个默认皮肤
-    loadSkin(DEFAULT_SKIN);
+    const defaultSkin = ASSET_MAPPING[DEFAULT_SKIN] ? DEFAULT_SKIN : Object.keys(ASSET_MAPPING).sort()[0];
+    selectShip(ASSET_MAPPING[defaultSkin].shipName, defaultSkin);
     render();
 }
 
