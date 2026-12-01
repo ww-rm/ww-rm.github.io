@@ -7,7 +7,7 @@ type: azurlane-spinepainting
 
 **使用方法**
 
-- 页面分两部分, 第一部分是皮肤列表, 第二部分是预览界面
+- 页面分两部分, 第一部分是舰船列表, 第二部分是预览和选择界面
 - 在下方皮肤列表中点击想要预览的动态皮肤, 等待资源加载完毕后即可查看预览
 - 可以使用筛选功能或者 `Ctrl-F` 来查找对应舰娘名以及皮肤名
 
@@ -15,8 +15,7 @@ type: azurlane-spinepainting
 
 - 游戏内资源体积较大, 建议科学上网进行加载, 否则可能点击链接之后需要**非常长的加载时间**
 - 所有资源均可在仓库 [azurlane_spinepainting](https://github.com/ww-rm/azurlane_spinepainting) 内进行查看和下载
-- 网页功能性能有限, 推荐使用本地工具 [DeskSpine](https://github.com/ww-rm/DeskSpine), 可以设置动态桌面壁纸
-- 也可以使用 [SpineViewer](https://github.com/ww-rm/SpineViewer) 进行 PNG 帧序列导出
+- 网页功能性能有限, 推荐使用本地工具 [SpineViewer](https://github.com/ww-rm/SpineViewer) 进行查看, 可以导出素材和设置动态桌面壁纸
 
 {% endnote %}
 
@@ -75,6 +74,4 @@ type: azurlane-spinepainting
 
 所有资源均可在仓库 [azurlane_spinepainting](https://github.com/ww-rm/azurlane_spinepainting) 内进行查看和下载.
 
-开源项目 [DeskSpine](https://github.com/ww-rm/DeskSpine), 是一个 Windows 平台下的 Spine 桌宠软件, 可以设置动态桌面壁纸, 详情可以阅读项目介绍, 欢迎下载体验.
-
-除此之外还有 [SpineViewer](https://github.com/ww-rm/SpineViewer), 是一个 Windows 平台下的简单易用的 Spine 动画预览和导出软件, 支持多版本多骨骼, 解压即用, 欢迎下载体验.
+开源项目 [SpineViewer](https://github.com/ww-rm/SpineViewer), 是一个 Windows 平台下的简单易用的 Spine 动画预览和导出软件, 支持多版本多骨骼, 解压即用, 欢迎下载体验.
