@@ -31,11 +31,13 @@ let mvp = new spine.webgl.Matrix4();
 /** @type {Object<string, spine.webgl.AssetManager>} */
 let assetsCache = Object.create(null);
 let assetStates = Object.create(null);
+let readySkinCache = Object.create(null);
 
 let spineObjects = [];
 let lastFrameTime = null;
 let loadTask = null;
-let activeSkinName = null;
+let requestedSkinName = null;
+let committedSkinName = null;
 let renderStopped = false;
 
 let mvpScale = 1;
@@ -197,13 +199,15 @@ function loadSkin(skinName) {
         document.getElementById("current-loading").textContent = "未找到该皮肤资源";
         return;
     }
+    if (skinName === requestedSkinName && loadTask && !readySkinCache[skinName]) return;
+
     const skinDisplayName = `${skinMeta.shipChName}（${skinMeta.skinChName || skinName}）`;
 
     if (loadTask) {
         clearInterval(loadTask);
         loadTask = null;
     }
-    activeSkinName = skinName;
+    requestedSkinName = skinName;
 
     let manager = assetsCache[skinName];
     if (!manager) {
@@ -213,7 +217,6 @@ function loadSkin(skinName) {
     if (!state) {
         state = assetStates[skinName] = { statuses: Object.create(null), errors: Object.create(null) };
     }
-    state.errors = Object.create(null);
 
     const resources = [];
     const resourcePaths = new Set();
@@ -241,6 +244,7 @@ function loadSkin(skinName) {
         if (state.statuses[resource.path] === "pending") return;
 
         state.statuses[resource.path] = "pending";
+        delete state.errors[resource.path];
         try {
             resource.load(resource.path, () => {
                 state.statuses[resource.path] = "loaded";
@@ -256,25 +260,8 @@ function loadSkin(skinName) {
 
     document.getElementById("current-loading").textContent =
         `正在准备资源: ${skinDisplayName}`;
-    loadTask = setInterval(function () {
-        if (activeSkinName !== skinName) return;
-        if (!manager.isLoadingComplete()) {
-            let completed = resources.filter(resource =>
-                state.statuses[resource.path] === "loaded" || state.statuses[resource.path] === "error"
-            ).length;
-            let progress = manager.getLoadProgress();
-            let loadedMb = (progress.loaded / 1048576).toFixed(2);
-            let totalMb = (progress.total / 1048576).toFixed(2);
-            document.getElementById("current-loading").textContent =
-                `正在加载 ${skinDisplayName} (${completed}/${resources.length}项, ${loadedMb}/${totalMb}MB)`;
-            return;
-        }
 
-        if (loadTask) {
-            clearInterval(loadTask);
-            loadTask = null;
-        }
-
+    const finishLoading = () => {
         const loadedSpines = [];
         const orderedSpines = skinMeta.spines
             .map((spineData, index) => ({ spineData: spineData, index: index }))
@@ -302,34 +289,45 @@ function loadSkin(skinName) {
             }
         });
 
-        spineObjects = loadedSpines;
-        resize();
-        setAnimationList();
-        if (loadedSpines.length > 0) {
-            document.getElementById("current-shipname").textContent = skinMeta.shipChName;
+        if (loadedSpines.length === 0) {
+            const errorCount = Object.keys(state.errors).length;
+            document.getElementById("current-loading").textContent =
+                `加载失败: ${skinDisplayName} (${errorCount || "骨骼资源无效"})`;
+            return;
         }
 
         const errorCount = Object.keys(state.errors).length;
-        if (loadedSpines.length === 0) {
-            document.getElementById("current-loading").textContent =
-                `加载失败: ${skinDisplayName} (${errorCount || "骨骼资源无效"})`;
-        } else if (errorCount > 0) {
-            document.getElementById("current-loading").textContent =
-                `已加载 ${skinDisplayName}，但有 ${errorCount} 项资源异常`;
-        } else {
-            document.getElementById("current-loading").textContent = "";
-        }
-    }, 100);
-}
+        readySkinCache[skinName] = { spineObjects: loadedSpines, errorCount: errorCount };
+        commitSkin(skinName);
+    };
 
-/** 选择舰船并更新其皮肤列表 */
-function selectShip(shipName, preferredSkinName) {
-    const ship = SHIP_MAPPING[shipName];
-    if (!ship) {
-        console.error("舰船索引不存在:", shipName);
+    if (manager.isLoadingComplete()) {
+        finishLoading();
         return;
     }
 
+    loadTask = setInterval(function () {
+        if (requestedSkinName !== skinName) return;
+        if (!manager.isLoadingComplete()) {
+            let completed = resources.filter(resource =>
+                state.statuses[resource.path] === "loaded" || state.statuses[resource.path] === "error"
+            ).length;
+            let progress = manager.getLoadProgress();
+            let loadedMb = (progress.loaded / 1048576).toFixed(2);
+            let totalMb = (progress.total / 1048576).toFixed(2);
+            document.getElementById("current-loading").textContent =
+                `正在加载 ${skinDisplayName} (${completed}/${resources.length}项, ${loadedMb}/${totalMb}MB)`;
+            return;
+        }
+
+        clearInterval(loadTask);
+        loadTask = null;
+        finishLoading();
+    }, 100);
+}
+
+function updateSkinSelect(shipName, selectedSkinName) {
+    const ship = SHIP_MAPPING[shipName];
     skinSelect.innerHTML = "";
     const skinNames = ship.skins.slice().sort((a, b) => {
         const aName = ASSET_MAPPING[a].skinChName || a;
@@ -342,14 +340,56 @@ function selectShip(shipName, preferredSkinName) {
         option.textContent = ASSET_MAPPING[skinName].skinChName || skinName;
         skinSelect.appendChild(option);
     });
+    skinSelect.value = selectedSkinName;
+}
+
+function commitSkin(skinName) {
+    const skinMeta = ASSET_MAPPING[skinName];
+    const readySkin = readySkinCache[skinName];
+    if (!skinMeta || !readySkin) return;
+
+    spineObjects = readySkin.spineObjects;
+    committedSkinName = skinName;
+    resize();
+    setAnimationList();
+    document.getElementById("current-shipname").textContent = skinMeta.shipChName;
+    updateSkinSelect(skinMeta.shipName, skinName);
+
+    if (readySkin.errorCount > 0) {
+        document.getElementById("current-loading").textContent =
+            `已加载 ${skinMeta.shipChName}（${skinMeta.skinChName || skinName}），但有 ${readySkin.errorCount} 项资源异常`;
+    } else {
+        document.getElementById("current-loading").textContent = "";
+    }
+}
+
+function requestSkin(skinName) {
+    if (readySkinCache[skinName]) {
+        if (loadTask) {
+            clearInterval(loadTask);
+            loadTask = null;
+        }
+        requestedSkinName = skinName;
+        commitSkin(skinName);
+        return;
+    }
+    loadSkin(skinName);
+}
+
+/** 选择舰船并更新其皮肤列表 */
+function selectShip(shipName, preferredSkinName) {
+    const ship = SHIP_MAPPING[shipName];
+    if (!ship) {
+        console.error("舰船索引不存在:", shipName);
+        return;
+    }
 
     const skinName = ship.skins.includes(preferredSkinName)
         ? preferredSkinName
-        : ship.skins.includes(activeSkinName)
-            ? activeSkinName
+        : ship.skins.includes(committedSkinName)
+            ? committedSkinName
             : ship.skins[0];
-    skinSelect.value = skinName;
-    loadSkin(skinName);
+    requestSkin(skinName);
 }
 
 /** 舰船列表点击事件 */
@@ -359,7 +399,9 @@ function changeShipHandler(event) {
 
 /** 皮肤选择事件 */
 function skinSelectChange(event) {
-    loadSkin(event.target.value);
+    const skinName = event.target.value;
+    skinSelect.value = committedSkinName;
+    requestSkin(skinName);
 }
 
 /** canvas 缩放事件 */
@@ -702,7 +744,11 @@ function main() {
 
     // 加载一个默认皮肤
     const defaultSkin = ASSET_MAPPING[DEFAULT_SKIN] ? DEFAULT_SKIN : Object.keys(ASSET_MAPPING).sort()[0];
-    selectShip(ASSET_MAPPING[defaultSkin].shipName, defaultSkin);
+    const defaultSkinMeta = ASSET_MAPPING[defaultSkin];
+    committedSkinName = defaultSkin;
+    document.getElementById("current-shipname").textContent = defaultSkinMeta.shipChName;
+    updateSkinSelect(defaultSkinMeta.shipName, defaultSkin);
+    selectShip(defaultSkinMeta.shipName, defaultSkin);
     render();
 }
 
