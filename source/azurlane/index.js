@@ -1,11 +1,13 @@
 /// <reference path="../../themes/next-custom/source/js/third-party/spine38/spine-webgl.d.ts" />
 
 const CANVAS_SIZE = 4096
+const FRAME_INTERVAL = 1000 / 60;
+const MAX_FRAME_DELTA = 0.1;
 const BGCOLOR_DARK = [0.17, 0.26, 0.44, 1];
 const BGCOLOR_LIGHT = [0.55, 0.77, 0.86, 1];
 
-/** @type {Object<string, {chName: string, skelNames: string[], pages: string[]}>} */
-let ASSET_MAPPING = null
+/** @type {Object<string, {chName: string, shipName: string, prefix: string, spines: Array<Object>}>} */
+let ASSET_MAPPING = null;
 let ASSET_PREFIX = "/azurlane_spinepainting/";
 let DEFAULT_SKIN = "buli_super";
 
@@ -23,11 +25,14 @@ let renderer = null;
 let mvp = new spine.webgl.Matrix4();
 
 /** @type {Object<string, spine.webgl.AssetManager>} */
-let assetsCache = {}
+let assetsCache = Object.create(null);
+let assetStates = Object.create(null);
 
 let spineObjects = [];
-let lastFrameTime = Date.now() / 1000;
+let lastFrameTime = null;
 let loadTask = null;
+let activeSkinName = null;
+let renderStopped = false;
 
 let mvpScale = 1;
 let mvpTranslationX = 0;
@@ -63,7 +68,13 @@ function createSpineObject(skelFileData, atlasFileData, textureLoader, scale = 1
     let bounds = calculateBounds(skeleton);
     let animationState = new spine.AnimationState(new spine.AnimationStateData(skeleton.data));
 
-    return { skeleton: skeleton, state: animationState, bounds: bounds, animations: animationNames };
+    return {
+        skeleton: skeleton,
+        state: animationState,
+        bounds: bounds,
+        animations: animationNames,
+        renderError: null
+    };
 }
 
 /** 重置显示位置 */
@@ -104,94 +115,183 @@ function updateMvp() {
 }
 
 /** 渲染循环 */
-function render() {
-    let now = Date.now() / 1000;
-    let delta = now - lastFrameTime;
-    lastFrameTime = now;
+function render(timestamp) {
+    if (renderStopped) return;
+    try {
+        if (lastFrameTime === null) {
+            lastFrameTime = timestamp - FRAME_INTERVAL;
+        }
+        let elapsed = timestamp - lastFrameTime;
+        if (elapsed < FRAME_INTERVAL) return;
+        lastFrameTime = timestamp;
+        let delta = Math.min(elapsed / 1000, MAX_FRAME_DELTA);
 
-    context.clear(context.COLOR_BUFFER_BIT);
+        context.clear(context.COLOR_BUFFER_BIT);
 
-    // 倒序渲染所有骨骼动画
-    for (let i = spineObjects.length - 1; i >= 0; i--) {
-        let obj = spineObjects[i];
-        obj.state.update(delta);
-        obj.state.apply(obj.skeleton);
-        obj.skeleton.updateWorldTransform();
+        // 倒序渲染所有骨骼动画
+        for (let i = spineObjects.length - 1; i >= 0; i--) {
+            let obj = spineObjects[i];
+            if (obj.renderError) continue;
 
-        shader.bind();
-        shader.setUniformi(spine.webgl.Shader.SAMPLER, 0);
-        shader.setUniform4x4f(spine.webgl.Shader.MVP_MATRIX, mvp.values);
+            let batchStarted = false;
+            shader.bind();
+            try {
+                obj.state.update(delta);
+                obj.state.apply(obj.skeleton);
+                obj.skeleton.updateWorldTransform();
 
-        batcher.begin(shader);
+                shader.setUniformi(spine.webgl.Shader.SAMPLER, 0);
+                shader.setUniform4x4f(spine.webgl.Shader.MVP_MATRIX, mvp.values);
 
-        renderer.draw(batcher, obj.skeleton);
-
-        batcher.end();
-        shader.unbind();
+                batcher.begin(shader);
+                batchStarted = true;
+                renderer.draw(batcher, obj.skeleton);
+            } catch (error) {
+                obj.renderError = error;
+                console.error("Spine 渲染失败:", error);
+                document.getElementById("current-loading").textContent = "Spine 渲染异常，已停止该骨骼的渲染";
+            } finally {
+                try {
+                    if (batchStarted) batcher.end();
+                } finally {
+                    shader.unbind();
+                }
+            }
+        }
+    } catch (error) {
+        renderStopped = true;
+        console.error("渲染循环发生错误:", error);
+        document.getElementById("current-loading").textContent = "渲染发生错误，动画已停止";
+    } finally {
+        if (!renderStopped) requestAnimationFrame(render);
     }
-    requestAnimationFrame(render);
+}
+
+function addLoadingError(state, path, message) {
+    state.errors[path] = message;
+    console.error("资源加载失败:", path, message);
 }
 
 /** 加载指定皮肤资源 */
 function loadSkin(skinName) {
     if (!context) return;
-    if (!ASSET_MAPPING[skinName]) {
-        console.error(skinName, "not found");
-        return;
-    }
-    let manager = assetsCache[skinName] || (assetsCache[skinName] = new spine.webgl.AssetManager(context));
-    if (!manager) {
-        delete assetsCache[skinName];
-        return;
-    }
-
-    // 开始下载资源 (如果浏览器有缓存就不会重复下载)
     const skinMeta = ASSET_MAPPING[skinName];
-    skinMeta.spines.forEach(e => {
-        manager.loadBinary(e.skelUrl);
-        manager.loadText(e.atlasUrl);
-        e.pageUrls.forEach(v => manager.loadTexture(v))
-    })
+    if (!skinMeta) {
+        console.error(skinName, "not found");
+        document.getElementById("current-loading").textContent = "未找到该皮肤资源";
+        return;
+    }
 
-    // 移除上一个等待任务, 更改显示最新启动加载的皮肤, 但是曾经开始下载的资源依然会继续下载
     if (loadTask) {
-        console.log(loadTask);
-        console.log("remove last loadTask");
         clearInterval(loadTask);
         loadTask = null;
     }
+    activeSkinName = skinName;
 
+    let manager = assetsCache[skinName];
+    if (!manager) {
+        manager = assetsCache[skinName] = new spine.webgl.AssetManager(context);
+    }
+    let state = assetStates[skinName];
+    if (!state) {
+        state = assetStates[skinName] = { statuses: Object.create(null), errors: Object.create(null) };
+    }
+    state.errors = Object.create(null);
+
+    const resources = [];
+    const resourcePaths = new Set();
+    skinMeta.spines.forEach(spineData => {
+        const spineResources = [
+            { path: spineData.skelUrl, load: (path, success, error) => manager.loadBinary(path, success, error) },
+            { path: spineData.atlasUrl, load: (path, success, error) => manager.loadText(path, success, error) }
+        ];
+        spineData.pageUrls.forEach(path => {
+            spineResources.push({ path: path, load: (url, success, error) => manager.loadTexture(url, success, error) });
+        });
+
+        spineResources.forEach(resource => {
+            if (resourcePaths.has(resource.path)) return;
+            resourcePaths.add(resource.path);
+            resources.push(resource);
+        });
+    });
+
+    resources.forEach(resource => {
+        if (manager.get(resource.path)) {
+            state.statuses[resource.path] = "loaded";
+            return;
+        }
+        if (state.statuses[resource.path] === "pending") return;
+
+        state.statuses[resource.path] = "pending";
+        try {
+            resource.load(resource.path, () => {
+                state.statuses[resource.path] = "loaded";
+            }, (path, message) => {
+                state.statuses[resource.path] = "error";
+                addLoadingError(state, path, message);
+            });
+        } catch (error) {
+            state.statuses[resource.path] = "error";
+            addLoadingError(state, resource.path, error.message || error);
+        }
+    });
+
+    document.getElementById("current-loading").textContent = `正在准备资源: ${skinMeta.chName}`;
     loadTask = setInterval(function () {
-        let chName = skinMeta.chName;
-        if (manager.isLoadingComplete()) {
-            spineObjects = [];
-            const spines = skinMeta.spines
-            for (let i = 0; i < spines.length; i++) {
-                let skelFileData = manager.get(spines[i].skelUrl);
-                let atlasFileData = manager.get(spines[i].atlasUrl);
-                let textureLoader = (path) => manager.get(skinMeta.prefix + path);
-                try {
-                    let spObj = createSpineObject(skelFileData, atlasFileData, textureLoader, spines[i].scale || 1);
-                    spineObjects.push(spObj);
-                } catch (error) {
-                    console.error(skinName, i, "load failed.");
-                    console.error(error);
-                }
-            };
+        if (activeSkinName !== skinName) return;
+        if (!manager.isLoadingComplete()) {
+            let completed = resources.filter(resource =>
+                state.statuses[resource.path] === "loaded" || state.statuses[resource.path] === "error"
+            ).length;
+            let progress = manager.getLoadProgress();
+            let loadedMb = (progress.loaded / 1048576).toFixed(2);
+            let totalMb = (progress.total / 1048576).toFixed(2);
+            document.getElementById("current-loading").textContent =
+                `正在加载 ${skinMeta.chName} (${completed}/${resources.length}项, ${loadedMb}/${totalMb}MB)`;
+            return;
+        }
 
-            // 资源加载完毕
-            resize();
-            setAnimationList();
-            document.getElementById("current-shipname").textContent = chName;
-            document.getElementById("current-loading").textContent = "";
+        if (loadTask) {
             clearInterval(loadTask);
             loadTask = null;
+        }
+
+        const loadedSpines = [];
+        skinMeta.spines.forEach((spineData, index) => {
+            let skelFileData = manager.get(spineData.skelUrl);
+            let atlasFileData = manager.get(spineData.atlasUrl);
+            if (!skelFileData || !atlasFileData) return;
+
+            let textureLoader = path => manager.get(skinMeta.prefix + path);
+            try {
+                let spObj = createSpineObject(
+                    skelFileData,
+                    atlasFileData,
+                    textureLoader,
+                    spineData.scale || 1
+                );
+                loadedSpines.push(spObj);
+            } catch (error) {
+                addLoadingError(state, spineData.skelUrl, error.message || error);
+                console.error(skinName, index, "load failed.", error);
+            }
+        });
+
+        spineObjects = loadedSpines;
+        resize();
+        setAnimationList();
+        document.getElementById("current-shipname").textContent = skinMeta.chName;
+
+        const errorCount = Object.keys(state.errors).length;
+        if (loadedSpines.length === 0) {
+            document.getElementById("current-loading").textContent =
+                `加载失败: ${skinMeta.chName} (${errorCount || "骨骼资源无效"})`;
+        } else if (errorCount > 0) {
+            document.getElementById("current-loading").textContent =
+                `已加载 ${skinMeta.chName}，但有 ${errorCount} 项资源异常`;
         } else {
-            let progress = manager.getLoadProgress();
-            let loaded = (progress.loaded / 1048576).toFixed(2);
-            let total = (progress.total / 1048576).toFixed(2)
-            let progressText = `正在加载[${loaded}/${total}MB]: ${chName}`;
-            document.getElementById("current-loading").textContent = progressText;
+            document.getElementById("current-loading").textContent = "";
         }
     }, 100);
 }
@@ -234,7 +334,6 @@ function canvasMouseMove(event) {
 
 /** canvas 鼠标释放事件 */
 function canvasMouseUp(event) {
-    if (!(event.buttons & 1)) return;
     dragSrc = null;
 }
 
@@ -306,12 +405,11 @@ function setAnimation(name) {
 
 /** 设置动画列表 */
 function setAnimationList() {
-    if (spineObjects.length <= 0)
-        return;
+    animationSelect.innerHTML = "";
+    if (spineObjects.length <= 0) return;
 
     let animationNames = spineObjects[0].animations;
 
-    animationSelect.innerHTML = "";
     animationNames.forEach(name => {
         let option = document.createElement("option");
         option.value = name;
@@ -353,7 +451,7 @@ function backgroundColorChange(event) {
 
 /** 皮肤列表筛选事件 */
 function filterSkinInputChange(event) {
-    let text = event.target.value;
+    let text = event.target.value.trim();
     let links = document.getElementById("shipnames-container").querySelectorAll("a");
     if (!text) {
         links.forEach(link => {
@@ -361,7 +459,6 @@ function filterSkinInputChange(event) {
             link.style.display = "";
         });
     } else {
-        text = text.trim();
         links.forEach(link => {
             if (link.textContent.includes(text)) {
                 link.style.backgroundColor = "lightyellow";
@@ -374,101 +471,114 @@ function filterSkinInputChange(event) {
     }
 }
 
-function init() {
+function normalizeAssetPrefix(prefix) {
+    let normalized = prefix.trim().replace(/\/+$/, "");
+    return normalized + "/";
+}
+
+function createAssetMapping(indexData) {
+    if (!indexData || typeof indexData !== "object" || Array.isArray(indexData)) {
+        throw new Error("皮肤索引格式无效");
+    }
+
+    const mapping = Object.create(null);
+    for (const [shipName, shipData] of Object.entries(indexData)) {
+        if (!shipData || typeof shipData.chName !== "string" ||
+            !shipData.skins || typeof shipData.skins !== "object" || Array.isArray(shipData.skins)) {
+            console.warn("跳过格式无效的舰船索引:", shipName);
+            continue;
+        }
+
+        for (const [skinName, skinData] of Object.entries(shipData.skins)) {
+            if (!skinData || typeof skinData.chName !== "string" || !Array.isArray(skinData.spines)) {
+                console.warn("跳过格式无效的皮肤索引:", shipName, skinName);
+                continue;
+            }
+
+            let skinChName = skinData.chName;
+            if (skinChName === shipData.chName) {
+                skinChName = "";
+            } else if (skinChName.endsWith(".改")) {
+                skinChName = "改";
+            }
+
+            const spines = skinData.spines.filter(spineData => {
+                const valid = spineData && typeof spineData.skelName === "string" &&
+                    typeof spineData.atlasName === "string" && Array.isArray(spineData.pages) &&
+                    spineData.pages.every(page => typeof page === "string");
+                if (!valid) {
+                    console.warn("跳过格式无效的 Spine 索引:", shipName, skinName, spineData);
+                    return false;
+                }
+                return !spineData.skelName.split(".")[0].endsWith("_hx");
+            }).map(spineData => Object.assign({}, spineData));
+
+            if (spines.length === 0) {
+                console.warn("跳过没有可预览 Spine 的皮肤:", shipName, skinName);
+                continue;
+            }
+
+            mapping[skinName] = {
+                shipName: shipName,
+                chName: shipData.chName + (skinChName ? `_${skinChName}` : ""),
+                spines: spines
+            };
+        }
+    }
+
+    if (Object.keys(mapping).length === 0) {
+        throw new Error("索引中没有可用的皮肤资源");
+    }
+    return mapping;
+}
+
+async function init() {
     let params = new URLSearchParams(window.location.search);
 
     // 处理参数 p
     if (params.get("p")) {
-        let altPrefix = params.get("p");
-        if (!altPrefix.endsWith("/")) altPrefix += "/";
-        console.log("Use another asset prefix:", altPrefix);
-        ASSET_PREFIX = altPrefix;
+        ASSET_PREFIX = normalizeAssetPrefix(params.get("p"));
+        console.log("Use another asset prefix:", ASSET_PREFIX);
     }
 
-    // 通过 XHR 获取 JSON 数据
-    let assetMappingUrl = ASSET_PREFIX + "preview.json";
-    let xhr = new XMLHttpRequest();
-    xhr.open("GET", assetMappingUrl, true);
-    xhr.responseType = "json";
-
-    xhr.onload = function () {
-        if (xhr.status === 200) {
-            let indexData = xhr.response;
-            if (!indexData || typeof indexData !== "object") {
-                alert("皮肤信息解析失败！");
-                return;
-            }
-
-            // 将获取的皮肤数据赋值转换成 ASSET_MAPPING
-            ASSET_MAPPING = {};
-            for (const [shipName, v1] of Object.entries(indexData)) {
-                const shipChName = v1.chName;
-                for (const [skinName, v2] of Object.entries(v1.skins)) {
-                    let skinChName = v2.chName;
-                    if (skinChName === shipChName) {
-                        skinChName = "";
-                    } else if (skinChName.endsWith('.改')) {
-                        skinChName = "改";
-                    }
-
-                    const chName = shipChName + (skinChName ? `_${skinChName}` : "");
-
-                    // 过滤 spines 数组：排除 skelName 去掉后缀后以 "_hx" 结尾的项
-                    const spines = v2.spines.filter(sp => {
-                        const firstPart = sp.skelName.split('.')[0];
-                        return !firstPart.endsWith('_hx');
-                    });
-
-                    const skinData = {
-                        shipName: shipName,
-                        chName: chName,
-                        spines: spines
-                    };
-
-                    ASSET_MAPPING[skinName] = skinData;
-                }
-            }
-
-            // 处理参数 s
-            if (params.get("s")) {
-                let altDefaultSkin = params.get("s");
-                if (ASSET_MAPPING[altDefaultSkin]) {
-                    console.log("Use another default skin:", altDefaultSkin);
-                    DEFAULT_SKIN = altDefaultSkin;
-                }
-            }
-
-            // 执行 main 函数
-            main();
-        } else {
-            // 处理加载失败
-            alert("皮肤信息获取失败！");
+    const loadingMessage = document.getElementById("current-loading");
+    loadingMessage.textContent = "正在读取皮肤索引...";
+    try {
+        const response = await fetch(ASSET_PREFIX + "index.json");
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
         }
-    };
+        ASSET_MAPPING = createAssetMapping(await response.json());
 
-    xhr.onerror = function () {
-        alert("皮肤信息获取失败！");
-    };
+        // 处理参数 s
+        let altDefaultSkin = params.get("s");
+        if (altDefaultSkin && ASSET_MAPPING[altDefaultSkin]) {
+            console.log("Use another default skin:", altDefaultSkin);
+            DEFAULT_SKIN = altDefaultSkin;
+        }
 
-    xhr.send();
+        main();
+    } catch (error) {
+        console.error("皮肤索引加载失败:", error);
+        loadingMessage.textContent = "皮肤信息加载失败，请检查索引地址或网络连接";
+    }
 }
 
 function main() {
     // 生成皮肤 url
     for (const [skinName, skin] of Object.entries(ASSET_MAPPING)) {
-        const prefix = `${ASSET_PREFIX}/${skin.shipName}/${skinName}/`;
-        ASSET_MAPPING[skinName]["prefix"] = prefix;
-        let spines = ASSET_MAPPING[skinName].spines;
-        for (let i = 0; i < spines.length; i++) {
-            spines[i]["skelUrl"] = prefix + spines[i].skelName;
-            spines[i]["atlasUrl"] = prefix + spines[i].atlasName;
-            spines[i]["pageUrls"] = spines[i].pages.map(e => prefix + e);
+        const prefix = `${ASSET_PREFIX}${skin.shipName}/${skinName}/`;
+        skin.prefix = prefix;
+        for (const spineData of skin.spines) {
+            spineData.skelUrl = prefix + spineData.skelName;
+            spineData.atlasUrl = prefix + spineData.atlasName;
+            spineData.pageUrls = spineData.pages.map(page => prefix + page);
         }
     }
 
     // 生成皮肤列表
     let container = document.getElementById("shipnames-container");
-    for (let key of Object.keys(ASSET_MAPPING).reverse()) {
+    for (let key of Object.keys(ASSET_MAPPING).sort()) {
         let value = ASSET_MAPPING[key];
         let link = document.createElement("a");
         link.href = "javascript:void(0);";
@@ -485,8 +595,8 @@ function main() {
     let config = { alpha: false };
     context = canvas.getContext("webgl", config) || canvas.getContext("experimental-webgl", config);
     if (!context) {
-        console.error("WebGL 加载失败")
-        alert("WebGL 加载失败");
+        console.error("WebGL 加载失败");
+        document.getElementById("current-loading").textContent = "WebGL 初始化失败，无法预览动画";
         return;
     }
     try {
@@ -495,7 +605,8 @@ function main() {
         renderer = new spine.webgl.SkeletonRenderer(context);
     }
     catch (error) {
-        console.error(error);
+        console.error("Spine 渲染器初始化失败:", error);
+        document.getElementById("current-loading").textContent = "Spine 渲染器初始化失败";
         return;
     }
 
