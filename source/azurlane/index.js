@@ -394,16 +394,20 @@ async function copyTextToClipboard(text) {
 
     const textarea = document.createElement("textarea");
     textarea.value = text;
-    textarea.setAttribute("readonly", "");
-    textarea.style.position = "fixed";
+    textarea.style.top = `${window.scrollY}px`;
+    textarea.style.position = "absolute";
     textarea.style.opacity = "0";
     document.body.appendChild(textarea);
     textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    textarea.readOnly = false;
 
     let copied = false;
     try {
         copied = document.execCommand("copy");
     } finally {
+        textarea.blur();
+        document.getElementById("share-preview").blur();
         document.body.removeChild(textarea);
     }
 
