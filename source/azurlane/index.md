@@ -40,7 +40,7 @@ type: azurlane-spinepainting
     <div class="control-item">
         <button type="button" id="share-preview" class="share-preview-button"
                 title="复制当前预览链接" aria-label="复制当前预览链接">
-            <i class="fa-regular fa-share" aria-hidden="true"></i>
+            <i class="fa fa-b fa-share" aria-hidden="true"></i>
         </button>
         <label>当前预览:</label>
         <span id="current-skinname">无</span>
