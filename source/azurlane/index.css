@@ -63,65 +63,13 @@
     vertical-align: middle;
 }
 
-.share-icon {
-    position: relative;
-    display: block;
-    width: 18px;
-    height: 18px;
-}
-
-.share-icon-line {
-    position: absolute;
-    left: 6px;
-    width: 8px;
-    height: 2px;
-    background: currentColor;
-    transform-origin: left center;
-}
-
-.share-icon-line-top {
-    top: 6px;
-    transform: rotate(-28deg);
-}
-
-.share-icon-line-bottom {
-    top: 12px;
-    transform: rotate(28deg);
-}
-
-.share-icon-node {
-    position: absolute;
-    z-index: 1;
-    width: 6px;
-    height: 6px;
-    border: 2px solid currentColor;
-    border-radius: 50%;
-    background: #f8f8f8;
-}
-
-.share-icon-node-left {
-    top: 6px;
-    left: 0;
-}
-
-.share-icon-node-top {
-    top: 0;
-    right: 0;
-}
-
-.share-icon-node-bottom {
-    right: 0;
-    bottom: 0;
+.share-preview-button i {
+    font-size: 16px;
 }
 
 .share-preview-button:hover,
 .share-preview-button:focus-visible {
     color: #1677c8;
-}
-
-#share-status {
-    margin-left: 5px;
-    color: #555;
 }
 
 #current-loading {

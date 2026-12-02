@@ -34,6 +34,7 @@ let lastFrameTime = null;
 let loadTask = null;
 let requestedSkinName = null;
 let committedSkinName = null;
+let shareIconResetTimer = null;
 let renderStopped = false;
 
 let mvpScale = 1;
@@ -417,18 +418,19 @@ async function copyTextToClipboard(text) {
 }
 
 async function sharePreviewHandler() {
-    const status = document.getElementById("share-status");
-    if (!committedSkinName) {
-        status.textContent = "暂无可分享的预览";
-        return;
-    }
+    if (!committedSkinName) return;
 
     try {
         await copyTextToClipboard(createShareUrl(committedSkinName));
-        status.textContent = "链接已复制";
+        const icon = document.querySelector("#share-preview i");
+        icon.className = "fa-regular fa-check";
+        if (shareIconResetTimer) clearTimeout(shareIconResetTimer);
+        shareIconResetTimer = setTimeout(() => {
+            icon.className = "fa-regular fa-share";
+            shareIconResetTimer = null;
+        }, 1000);
     } catch (error) {
         console.error("复制预览链接失败:", error);
-        status.textContent = "复制失败，请检查浏览器权限";
     }
 }
 

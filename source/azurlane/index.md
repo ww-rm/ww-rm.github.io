@@ -40,17 +40,10 @@ type: azurlane-spinepainting
     <div class="control-item">
         <button type="button" id="share-preview" class="share-preview-button"
                 title="复制当前预览链接" aria-label="复制当前预览链接">
-            <span class="share-icon" aria-hidden="true">
-                <span class="share-icon-line share-icon-line-top"></span>
-                <span class="share-icon-line share-icon-line-bottom"></span>
-                <span class="share-icon-node share-icon-node-left"></span>
-                <span class="share-icon-node share-icon-node-top"></span>
-                <span class="share-icon-node share-icon-node-bottom"></span>
-            </span>
+            <i class="fa-regular fa-share" aria-hidden="true"></i>
         </button>
         <label>当前预览:</label>
         <span id="current-skinname">无</span>
-        <span id="share-status" aria-live="polite"></span>
     </div>
     <div class="control-item">
         <label>动画设置:</label>
