@@ -788,6 +788,89 @@
       </tags>
   </entry>
   <entry>
+    <title>基于 NumPy 的手写数字识别 (卷积神经网络) (三)</title>
+    <url>//posts/2023/10/15/cnn-numpy-3/</url>
+    <content><![CDATA[<blockquote>
+<p>&quot;基于 numpy 的手写数字识别&quot;, 这一经典问题除了用作深度学习入门内容, 还被广泛作为各大课程的课程作业, 因此在各大搜索引擎上搜索率也是相当之高<del>(代码复用率也是相当之高)</del>. 网上确实有挺多现成的可使用代码, 但是大部分都是造的全连接网络, 并且很多时候内部原理不是特别清晰. 因此决定自己也来造一次轮子, 使用 <code>numpy</code> 实现一个简单的卷积神经网络进行手写数字识别, 正好也能借此机会梳理一下神经网络的基本原理.</p>
+<p>全文包含完整的卷积网络实现, 以及矩阵梯度和卷积矩阵化的推导过程, 由于全文过长, 因此分成了三部分, 内容上是完全连着的.</p>
+</blockquote>
+<p>本文为第三篇, 也是最后一篇, 结合前两篇的内容搭建完整的卷积神经网络并完成训练和评估.</p>
+<span id="more"></span>
+
+<p>本系列文章传送门:</p>
+<ul>
+<li><a href="/posts/2023/10/13/cnn-numpy-1/">基于 NumPy 的手写数字识别 (卷积神经网络) (一)</a></li>
+<li><a href="/posts/2023/10/14/cnn-numpy-2/">基于 NumPy 的手写数字识别 (卷积神经网络) (二)</a></li>
+<li><a href="/posts/2023/10/15/cnn-numpy-3/">基于 NumPy 的手写数字识别 (卷积神经网络) (三)</a></li>
+</ul>
+<h2 id="卷积神经网络"><a href="#卷积神经网络" class="headerlink" title="卷积神经网络"></a>卷积神经网络</h2><h3 id="模型结构"><a href="#模型结构" class="headerlink" title="模型结构"></a>模型结构</h3><p>因为只是一个简单的示例, 所以弄一个小一点的网络, 大概长这样.</p>
+<p><img data-src="/static/image/cnn-numpy-3/cnn.jpg" alt="cnn.jpg"></p>
+<p>然后就是按照这个结构用代码把前面实现的层串起来.</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">ConvolutionNeuralNetwork</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">    Conv -&gt; Pool -&gt; ReLU -&gt; Conv -&gt; Pool -&gt; ReLU -&gt; Flatten -&gt; Linear -&gt; CrossEntropy</span></span><br><span class="line"><span class="string">    &quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">        self.layers = [</span><br><span class="line">            ConvolutionLayer(<span class="number">1</span>, <span class="number">4</span>, <span class="number">5</span>, <span class="number">5</span>),  <span class="comment"># 24 * 24</span></span><br><span class="line">            MaxPoolingLayer(<span class="number">2</span>, <span class="number">2</span>),  <span class="comment"># 12 * 12</span></span><br><span class="line">            ReLULayer(),</span><br><span class="line">            ConvolutionLayer(<span class="number">4</span>, <span class="number">16</span>, <span class="number">3</span>, <span class="number">3</span>),  <span class="comment"># 10 * 10</span></span><br><span class="line">            MaxPoolingLayer(<span class="number">2</span>, <span class="number">2</span>),  <span class="comment"># 5 * 5</span></span><br><span class="line">            ReLULayer(),</span><br><span class="line">            FlattenLayer(),</span><br><span class="line">            LinearLayer(<span class="number">16</span> * <span class="number">5</span> * <span class="number">5</span>, <span class="number">10</span>)</span><br><span class="line">        ]</span><br><span class="line">        self.loss_func = CrossEntropyLoss()</span><br><span class="line">        self.layer_inputs = []</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">forward</span>(<span class="params">self, x: np.ndarray, keepgrad: <span class="built_in">bool</span> = <span class="literal">False</span></span>) -&gt; np.ndarray:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">        Args:</span></span><br><span class="line"><span class="string">            x: (B, C_ch, H, W), images</span></span><br><span class="line"><span class="string">            keepgrad: whether keep temp layer inputs</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">        Returns:</span></span><br><span class="line"><span class="string">            x: (B, C_cls), logits</span></span><br><span class="line"><span class="string">        &quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">for</span> layer <span class="keyword">in</span> self.layers:</span><br><span class="line">            <span class="keyword">if</span> keepgrad:</span><br><span class="line">                self.layer_inputs.append(x)</span><br><span class="line">            x = layer.forward(x)</span><br><span class="line">        <span class="keyword">return</span> x</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">backward</span>(<span class="params">self, last_x_grad: np.ndarray</span>) -&gt; np.ndarray:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">        Args:</span></span><br><span class="line"><span class="string">            last_x_grad: (B, C_cls), computed by loss function</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">        Returns:</span></span><br><span class="line"><span class="string">            last_x_grad: (B, C_ch, H, W)</span></span><br><span class="line"><span class="string">        &quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">for</span> x, layer <span class="keyword">in</span> <span class="built_in">zip</span>(self.layer_inputs[::-<span class="number">1</span>], self.layers[::-<span class="number">1</span>]):</span><br><span class="line">            last_x_grad = layer.backward(x, last_x_grad)</span><br><span class="line">        <span class="keyword">return</span> last_x_grad</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">update</span>(<span class="params">self, lr: <span class="built_in">float</span></span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">        <span class="keyword">for</span> layer <span class="keyword">in</span> self.layers:</span><br><span class="line">            <span class="keyword">if</span> <span class="built_in">isinstance</span>(layer, ParamLayer):</span><br><span class="line">                layer.update(lr)</span><br></pre></td></tr></table></figure>
+
+<p>这里网络同样需要实现 <code>forward</code> 和 <code>backward</code> 方法, 但是增加了 <code>layer_inputs</code> 成员, 用于保存网络的计算图中间节点, 在反向传播时能直接读取数据计算.</p>
+<p>至于网络每层的参数填多大, 得视数据量和网络深度决定<del>玄学问题</del>, 这里就填了几个比较小的值, 方便下一步训练.</p>
+<h3 id="训练"><a href="#训练" class="headerlink" title="训练"></a>训练</h3><p>然后实现网络的训练代码.</p>
+<p>训练分几个固定步骤:</p>
+<ol>
+<li>前向传播</li>
+<li>计算损失</li>
+<li>反向传播</li>
+<li>更新参数</li>
+<li>清空本次计算的中间值和梯度</li>
+</ol>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">ConvolutionNeuralNetwork</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">    Conv -&gt; Pool -&gt; ReLU -&gt; Conv -&gt; Pool -&gt; ReLU -&gt; Flatten -&gt; Linear -&gt; CrossEntropy</span></span><br><span class="line"><span class="string">    &quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>) -&gt; <span class="literal">None</span>: ...</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">forward</span>(<span class="params">self, x: np.ndarray, keepgrad: <span class="built_in">bool</span> = <span class="literal">False</span></span>) -&gt; np.ndarray: ...</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">backward</span>(<span class="params">self, last_x_grad: np.ndarray</span>) -&gt; np.ndarray: ...</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">update</span>(<span class="params">self, lr: <span class="built_in">float</span></span>) -&gt; <span class="literal">None</span>: ...</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">train</span>(<span class="params">self, train_x: np.ndarray, train_y: np.ndarray, batch_size: <span class="built_in">int</span>, epochs: <span class="built_in">int</span>, lr: <span class="built_in">float</span></span>) -&gt; <span class="built_in">float</span>:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">        Returns:</span></span><br><span class="line"><span class="string">            loss: mean loss for train_x</span></span><br><span class="line"><span class="string">        &quot;&quot;&quot;</span></span><br><span class="line">        losses = []</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, train_x.shape[<span class="number">0</span>], batch_size):</span><br><span class="line">            inputs, targets = train_x[i:i+batch_size], train_y[i:i+batch_size]</span><br><span class="line"></span><br><span class="line">            <span class="comment"># forward</span></span><br><span class="line">            logits = self.forward(inputs, <span class="literal">True</span>)</span><br><span class="line">            loss = self.loss_func.forward(logits, targets)</span><br><span class="line">            losses.append(loss)</span><br><span class="line"></span><br><span class="line">            <span class="comment"># backward</span></span><br><span class="line">            last_x_grad = self.loss_func.backward(logits, targets)</span><br><span class="line">            self.backward(last_x_grad)</span><br><span class="line"></span><br><span class="line">            <span class="comment"># update</span></span><br><span class="line">            self.update(lr)</span><br><span class="line"></span><br><span class="line">            <span class="comment"># clear temp values</span></span><br><span class="line">            self.layer_inputs.clear()</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">sum</span>(losses) / <span class="built_in">len</span>(losses)</span><br></pre></td></tr></table></figure>
+
+<h3 id="测试和预测"><a href="#测试和预测" class="headerlink" title="测试和预测"></a>测试和预测</h3><p>测试和训练步骤是类似的, 但是不需要计算损失和梯度, 同时也不需要保留中间计算结果.</p>
+<p>而预测则是在 <code>forward</code> 的基础上, 将输出结果使用 <code>Softmax</code> 函数转换成概率值, 公式如下:</p>
+<p>$$<br>\begin{aligned}<br>  Softmax(x_{ij}) &amp;= \frac{\exp\left( {x_{ij}} \right)}{\sum_{j=1}^{C}{\exp\left(x_{ij}\right)}} \\<br>  ~ &amp;= \frac{\exp\left( {x_{ij} - \max_{j=1}^{C}{x_{ij}}} \right)}{\sum_{j=1}^{C}{\exp\left(x_{ij} - \max_{j=1}^{C}{x_{ij}}\right)}} \\<br>  ~ &amp;= \frac{\exp\left( {x_{ij}&#39;} \right)}{\sum_{j=1}^{C}{\exp\left(x_{ij}&#39;\right)}}<br>\end{aligned}<br>$$</p>
+<p>其实就是在计算交叉熵损失中间 $\log$ 括号内的内容, 并且同样可以减去最大值来防止数据溢出.</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">ConvolutionNeuralNetwork</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">    Conv -&gt; Pool -&gt; ReLU -&gt; Conv -&gt; Pool -&gt; ReLU -&gt; Flatten -&gt; Linear -&gt; CrossEntropy</span></span><br><span class="line"><span class="string">    &quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>) -&gt; <span class="literal">None</span>: ...</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">forward</span>(<span class="params">self, x: np.ndarray, keepgrad: <span class="built_in">bool</span> = <span class="literal">False</span></span>) -&gt; np.ndarray: ...</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">backward</span>(<span class="params">self, last_x_grad: np.ndarray</span>) -&gt; np.ndarray: ...</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">update</span>(<span class="params">self, lr: <span class="built_in">float</span></span>) -&gt; <span class="literal">None</span>: ...</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">train</span>(<span class="params">self, train_x: np.ndarray, train_y: np.ndarray, batch_size: <span class="built_in">int</span>, epochs: <span class="built_in">int</span>, lr: <span class="built_in">float</span></span>) -&gt; <span class="built_in">float</span>: ...</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">test</span>(<span class="params">self, test_x: np.ndarray, test_y: np.ndarray, batch_size: <span class="built_in">int</span></span>) -&gt; <span class="built_in">float</span>:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">        Returns:</span></span><br><span class="line"><span class="string">            loss: mean loss for test_x</span></span><br><span class="line"><span class="string">        &quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">        losses = []</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, test_x.shape[<span class="number">0</span>], batch_size):</span><br><span class="line">            inputs, targets = test_x[i:i+batch_size], test_y[i:i+batch_size]</span><br><span class="line"></span><br><span class="line">            <span class="comment"># forward</span></span><br><span class="line">            logits = self.forward(inputs)</span><br><span class="line">            loss = self.loss_func.forward(logits, targets)</span><br><span class="line">            losses.append(loss)</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">sum</span>(losses) / <span class="built_in">len</span>(losses)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">predict</span>(<span class="params">self, x: np.ndarray</span>) -&gt; np.ndarray:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">        Args:</span></span><br><span class="line"><span class="string">            x: (B, C_ch, H, W), images</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">        Returns:</span></span><br><span class="line"><span class="string">            x: (B, C_cls), probs by softmax</span></span><br><span class="line"><span class="string">        &quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">        x = self.forward(x)</span><br><span class="line">        exp_x = np.exp(x - x.<span class="built_in">max</span>(-<span class="number">1</span>, keepdims=<span class="literal">True</span>))</span><br><span class="line">        outputs = exp_x / exp_x.<span class="built_in">sum</span>(-<span class="number">1</span>, keepdims=<span class="literal">True</span>)</span><br><span class="line">        <span class="keyword">return</span> outputs</span><br></pre></td></tr></table></figure>
+
+<h2 id="训练并评估网络"><a href="#训练并评估网络" class="headerlink" title="训练并评估网络"></a>训练并评估网络</h2><p>完成网络搭建后, 接下来就是进行训练和评估. 先贴上完整的代码.</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    np.random.seed(<span class="number">1234</span>)</span><br><span class="line"></span><br><span class="line">    train_x, train_y = load_dataset(<span class="string">&quot;./cv-data/train&quot;</span>, <span class="literal">True</span>)</span><br><span class="line">    test_x, test_y = load_dataset(<span class="string">&quot;./cv-data/test&quot;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="built_in">print</span>(train_x.shape, train_y.shape)</span><br><span class="line">    <span class="built_in">print</span>(test_x.shape, test_y.shape)</span><br><span class="line"></span><br><span class="line">    batch_size = <span class="number">100</span></span><br><span class="line">    epochs = <span class="number">200</span></span><br><span class="line">    lr = <span class="number">0.1</span></span><br><span class="line">    cnn = ConvolutionNeuralNetwork()</span><br><span class="line"></span><br><span class="line">    train_losses = []</span><br><span class="line">    test_losses = []</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;=============== Begin Train ===============&quot;</span>)</span><br><span class="line">    start_time = time.time()</span><br><span class="line">    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(epochs):</span><br><span class="line">        train_loss = cnn.train(train_x, train_y, batch_size, epochs, lr)</span><br><span class="line">        test_loss = cnn.test(test_x, test_y, batch_size)</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;Epoch: <span class="subst">&#123;i + <span class="number">1</span>:3d&#125;</span> Train Loss: <span class="subst">&#123;train_loss:<span class="number">.4</span>f&#125;</span> Test Loss: <span class="subst">&#123;test_loss:<span class="number">.4</span>f&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line">        train_losses.append(train_loss)</span><br><span class="line">        test_losses.append(test_loss)</span><br><span class="line"></span><br><span class="line">    time_elapsed = time.time() - start_time</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;=============== End Train: <span class="subst">&#123;time_elapsed / <span class="number">60</span>:<span class="number">.2</span>f&#125;</span> min ===============&quot;</span>)</span><br><span class="line"></span><br><span class="line">    train_losses = np.array(train_losses)</span><br><span class="line">    test_losses = np.array(test_losses)</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 绘制损失变化曲线, 忽略第一轮损失</span></span><br><span class="line">    plt.plot(np.arange(train_losses.shape[<span class="number">0</span>]-<span class="number">1</span>), train_losses[<span class="number">1</span>:], label=<span class="string">&quot;train&quot;</span>)</span><br><span class="line">    plt.plot(np.arange(test_losses.shape[<span class="number">0</span>]-<span class="number">1</span>), test_losses[<span class="number">1</span>:], label=<span class="string">&quot;test&quot;</span>)</span><br><span class="line">    plt.legend()</span><br><span class="line">    plt.savefig(<span class="string">&quot;loss.png&quot;</span>)</span><br><span class="line"></span><br><span class="line">    y_true = train_y</span><br><span class="line">    y_pred = cnn.predict(train_x).argmax(-<span class="number">1</span>)</span><br><span class="line">    report = classification_report(y_true, y_pred, digits=<span class="number">4</span>)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;=============== Classification Report: Train ===============&quot;</span>)</span><br><span class="line">    <span class="built_in">print</span>(report)</span><br><span class="line"></span><br><span class="line">    y_true = test_y</span><br><span class="line">    y_pred = cnn.predict(test_x).argmax(-<span class="number">1</span>)</span><br><span class="line">    report = classification_report(y_true, y_pred, digits=<span class="number">4</span>)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;=============== Classification Report: Test ===============&quot;</span>)</span><br><span class="line">    <span class="built_in">print</span>(report)</span><br></pre></td></tr></table></figure>
+
+<p>这里为了稳定结果, 固定了一下随机种子为 <code>1234</code>.</p>
+<p>有三个训练的超参数:</p>
+<ul>
+<li><code>batch_size</code>: 每一轮 mini-batch 的大小.</li>
+<li><code>epochs</code>: 共训练多少轮.</li>
+<li><code>lr</code>: 网络学习率.</li>
+</ul>
+<p>具体填多少得反复尝试<del>也是炼丹的精髓</del>, 这里学习率是尝试后收敛比较快而且比较稳定的一个值.</p>
+<p>中途把每一轮的损失记录一下, 并且用 <code>matplotlib.pyplot</code> 画个简单的曲线图, 对比一下训练集和测试集损失随轮数的变化关系.</p>
+<p>最后借用一下 <code>classification_report</code> 来看看网络在训练集和测试集上的分类性能报告.</p>
+<p>200 轮的训练大概跑了 20 分钟左右, 挺久的.</p>
+<p>损失曲线图:</p>
+<p><img data-src="/static/image/cnn-numpy-3/loss.png" alt="loss.jpg"></p>
+<p>分类性能报告:</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">=============== Classification Report: Train ===============</span><br><span class="line">              precision    recall  f1-score   support</span><br><span class="line"></span><br><span class="line">           0     0.9970    0.9900    0.9935       999</span><br><span class="line">           1     0.9955    0.9928    0.9941      1106</span><br><span class="line">           2     0.9871    0.9765    0.9818      1020</span><br><span class="line">           3     0.9814    0.9786    0.9800      1027</span><br><span class="line">           4     0.9958    0.9712    0.9834       973</span><br><span class="line">           5     0.9821    0.9854    0.9838       891</span><br><span class="line">           6     0.9959    0.9939    0.9949       977</span><br><span class="line">           7     0.9750    0.9887    0.9818      1063</span><br><span class="line">           8     0.9567    0.9888    0.9725       984</span><br><span class="line">           9     0.9781    0.9771    0.9776       960</span><br><span class="line"></span><br><span class="line">    accuracy                         0.9844     10000</span><br><span class="line">   macro avg     0.9845    0.9843    0.9843     10000</span><br><span class="line">weighted avg     0.9845    0.9844    0.9844     10000</span><br><span class="line"></span><br><span class="line">=============== Classification Report: Test ===============</span><br><span class="line">              precision    recall  f1-score   support</span><br><span class="line"></span><br><span class="line">           0     0.9517    0.9848    0.9679       460</span><br><span class="line">           1     0.9723    0.9825    0.9774       571</span><br><span class="line">           2     0.9618    0.9491    0.9554       530</span><br><span class="line">           3     0.9298    0.9540    0.9418       500</span><br><span class="line">           4     0.9630    0.9360    0.9493       500</span><br><span class="line">           5     0.9538    0.9518    0.9528       456</span><br><span class="line">           6     0.9581    0.9416    0.9498       462</span><br><span class="line">           7     0.9384    0.9219    0.9300       512</span><br><span class="line">           8     0.9039    0.9427    0.9229       489</span><br><span class="line">           9     0.9324    0.9019    0.9169       520</span><br><span class="line"></span><br><span class="line">    accuracy                         0.9466      5000</span><br><span class="line">   macro avg     0.9465    0.9466    0.9464      5000</span><br><span class="line">weighted avg     0.9468    0.9466    0.9466      5000</span><br></pre></td></tr></table></figure>
+
+<p>效果还不错, 损失曲线也很经典, 大约从 15 轮开始收敛, 120 轮左右测试集损失就差不多到底了. 中途试过一些别的随机种子, 收敛速度有差异, 但是最终的损失值都差不多.</p>
+<p>分类性能的话, 训练集的 F1 值和测试集差了 4% 左右, 看着也还不错, 正常表现.</p>
+<h2 id="进一步探索"><a href="#进一步探索" class="headerlink" title="进一步探索"></a>进一步探索</h2><p>到这里我们就已经彻底完成了基于纯 NumPy 手工搭建的卷积神经网络了, 从这个过程中我们可以了解到很多底层原理以及一些细节问题, 比如参数的初始化和训练超参数的调节. 大部分时间我们都是使用深度学习框架来完成这些事情, 我们只需要专注于搭积木即可. 这里联系一下我常用的 PyTorch 库, 里面内置了很多不同的模块, 分别对应整个网络搭建和训练过程中的基本环节.</p>
+<ul>
+<li><code>torch.utils.data</code>: 数据处理模块, 控制数据的读取和迭代方式.</li>
+<li><code>torch.nn</code>: 常用的网络模块, 例如 <code>Linear</code> 和 <code>Conv2d</code>.</li>
+<li><code>torch.nn.functional</code>: <code>torch.nn</code> 中模块的函数形式, 需要手动传入计算的参数.</li>
+<li><code>torch.nn.init</code>: 不同的网络参数初始化方法.</li>
+<li><code>torch.optim</code>: 优化器模块, 包含不同的学习率调整算法, 控制网络的优化过程.</li>
+</ul>
+<p>这是一些常用的, 还有很多, 可以去看看 <span class="exturl" data-url="aHR0cHM6Ly9weXRvcmNoLm9yZy9kb2NzL3N0YWJsZS9pbmRleC5odG1s">PyTorch 文档<i class="fa fa-external-link-alt"></i></span>并加以实践.</p>
+<h2 id="后记"><a href="#后记" class="headerlink" title="后记"></a>后记</h2><p>这份文档写了很久, 起因是觉得要是下次再碰到相关的问题, 自己有轮子和内容就不用上网找了<del>属实是闲着没事</del>. 前后花了一两周的时间, 因为要从头跑一份代码, 然后又是调公式又是画图, 不过算是彻底复习了一遍神经网络, 把很多深度学习框架的使用原理都串起来了, 还是挺好的.</p>
+<p>这个系列就此圆满结束<del>作业报告从此一劳永逸</del>.</p>
+]]></content>
+      <categories>
+        <category>代码块</category>
+      </categories>
+      <tags>
+        <tag>手写数字识别</tag>
+        <tag>卷积神经网络</tag>
+        <tag>深度学习</tag>
+        <tag>pytorch</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>基于 NumPy 的手写数字识别 (卷积神经网络) (二)</title>
     <url>//posts/2023/10/14/cnn-numpy-2/</url>
     <content><![CDATA[<blockquote>
@@ -911,89 +994,6 @@
         <tag>矩阵求导</tag>
         <tag>卷积矩阵化</tag>
         <tag>交叉熵损失函数</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>基于 NumPy 的手写数字识别 (卷积神经网络) (三)</title>
-    <url>//posts/2023/10/15/cnn-numpy-3/</url>
-    <content><![CDATA[<blockquote>
-<p>&quot;基于 numpy 的手写数字识别&quot;, 这一经典问题除了用作深度学习入门内容, 还被广泛作为各大课程的课程作业, 因此在各大搜索引擎上搜索率也是相当之高<del>(代码复用率也是相当之高)</del>. 网上确实有挺多现成的可使用代码, 但是大部分都是造的全连接网络, 并且很多时候内部原理不是特别清晰. 因此决定自己也来造一次轮子, 使用 <code>numpy</code> 实现一个简单的卷积神经网络进行手写数字识别, 正好也能借此机会梳理一下神经网络的基本原理.</p>
-<p>全文包含完整的卷积网络实现, 以及矩阵梯度和卷积矩阵化的推导过程, 由于全文过长, 因此分成了三部分, 内容上是完全连着的.</p>
-</blockquote>
-<p>本文为第三篇, 也是最后一篇, 结合前两篇的内容搭建完整的卷积神经网络并完成训练和评估.</p>
-<span id="more"></span>
-
-<p>本系列文章传送门:</p>
-<ul>
-<li><a href="/posts/2023/10/13/cnn-numpy-1/">基于 NumPy 的手写数字识别 (卷积神经网络) (一)</a></li>
-<li><a href="/posts/2023/10/14/cnn-numpy-2/">基于 NumPy 的手写数字识别 (卷积神经网络) (二)</a></li>
-<li><a href="/posts/2023/10/15/cnn-numpy-3/">基于 NumPy 的手写数字识别 (卷积神经网络) (三)</a></li>
-</ul>
-<h2 id="卷积神经网络"><a href="#卷积神经网络" class="headerlink" title="卷积神经网络"></a>卷积神经网络</h2><h3 id="模型结构"><a href="#模型结构" class="headerlink" title="模型结构"></a>模型结构</h3><p>因为只是一个简单的示例, 所以弄一个小一点的网络, 大概长这样.</p>
-<p><img data-src="/static/image/cnn-numpy-3/cnn.jpg" alt="cnn.jpg"></p>
-<p>然后就是按照这个结构用代码把前面实现的层串起来.</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">ConvolutionNeuralNetwork</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">    Conv -&gt; Pool -&gt; ReLU -&gt; Conv -&gt; Pool -&gt; ReLU -&gt; Flatten -&gt; Linear -&gt; CrossEntropy</span></span><br><span class="line"><span class="string">    &quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">        self.layers = [</span><br><span class="line">            ConvolutionLayer(<span class="number">1</span>, <span class="number">4</span>, <span class="number">5</span>, <span class="number">5</span>),  <span class="comment"># 24 * 24</span></span><br><span class="line">            MaxPoolingLayer(<span class="number">2</span>, <span class="number">2</span>),  <span class="comment"># 12 * 12</span></span><br><span class="line">            ReLULayer(),</span><br><span class="line">            ConvolutionLayer(<span class="number">4</span>, <span class="number">16</span>, <span class="number">3</span>, <span class="number">3</span>),  <span class="comment"># 10 * 10</span></span><br><span class="line">            MaxPoolingLayer(<span class="number">2</span>, <span class="number">2</span>),  <span class="comment"># 5 * 5</span></span><br><span class="line">            ReLULayer(),</span><br><span class="line">            FlattenLayer(),</span><br><span class="line">            LinearLayer(<span class="number">16</span> * <span class="number">5</span> * <span class="number">5</span>, <span class="number">10</span>)</span><br><span class="line">        ]</span><br><span class="line">        self.loss_func = CrossEntropyLoss()</span><br><span class="line">        self.layer_inputs = []</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">forward</span>(<span class="params">self, x: np.ndarray, keepgrad: <span class="built_in">bool</span> = <span class="literal">False</span></span>) -&gt; np.ndarray:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">        Args:</span></span><br><span class="line"><span class="string">            x: (B, C_ch, H, W), images</span></span><br><span class="line"><span class="string">            keepgrad: whether keep temp layer inputs</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">        Returns:</span></span><br><span class="line"><span class="string">            x: (B, C_cls), logits</span></span><br><span class="line"><span class="string">        &quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">for</span> layer <span class="keyword">in</span> self.layers:</span><br><span class="line">            <span class="keyword">if</span> keepgrad:</span><br><span class="line">                self.layer_inputs.append(x)</span><br><span class="line">            x = layer.forward(x)</span><br><span class="line">        <span class="keyword">return</span> x</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">backward</span>(<span class="params">self, last_x_grad: np.ndarray</span>) -&gt; np.ndarray:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">        Args:</span></span><br><span class="line"><span class="string">            last_x_grad: (B, C_cls), computed by loss function</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">        Returns:</span></span><br><span class="line"><span class="string">            last_x_grad: (B, C_ch, H, W)</span></span><br><span class="line"><span class="string">        &quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">for</span> x, layer <span class="keyword">in</span> <span class="built_in">zip</span>(self.layer_inputs[::-<span class="number">1</span>], self.layers[::-<span class="number">1</span>]):</span><br><span class="line">            last_x_grad = layer.backward(x, last_x_grad)</span><br><span class="line">        <span class="keyword">return</span> last_x_grad</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">update</span>(<span class="params">self, lr: <span class="built_in">float</span></span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">        <span class="keyword">for</span> layer <span class="keyword">in</span> self.layers:</span><br><span class="line">            <span class="keyword">if</span> <span class="built_in">isinstance</span>(layer, ParamLayer):</span><br><span class="line">                layer.update(lr)</span><br></pre></td></tr></table></figure>
-
-<p>这里网络同样需要实现 <code>forward</code> 和 <code>backward</code> 方法, 但是增加了 <code>layer_inputs</code> 成员, 用于保存网络的计算图中间节点, 在反向传播时能直接读取数据计算.</p>
-<p>至于网络每层的参数填多大, 得视数据量和网络深度决定<del>玄学问题</del>, 这里就填了几个比较小的值, 方便下一步训练.</p>
-<h3 id="训练"><a href="#训练" class="headerlink" title="训练"></a>训练</h3><p>然后实现网络的训练代码.</p>
-<p>训练分几个固定步骤:</p>
-<ol>
-<li>前向传播</li>
-<li>计算损失</li>
-<li>反向传播</li>
-<li>更新参数</li>
-<li>清空本次计算的中间值和梯度</li>
-</ol>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">ConvolutionNeuralNetwork</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">    Conv -&gt; Pool -&gt; ReLU -&gt; Conv -&gt; Pool -&gt; ReLU -&gt; Flatten -&gt; Linear -&gt; CrossEntropy</span></span><br><span class="line"><span class="string">    &quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>) -&gt; <span class="literal">None</span>: ...</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">forward</span>(<span class="params">self, x: np.ndarray, keepgrad: <span class="built_in">bool</span> = <span class="literal">False</span></span>) -&gt; np.ndarray: ...</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">backward</span>(<span class="params">self, last_x_grad: np.ndarray</span>) -&gt; np.ndarray: ...</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">update</span>(<span class="params">self, lr: <span class="built_in">float</span></span>) -&gt; <span class="literal">None</span>: ...</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">train</span>(<span class="params">self, train_x: np.ndarray, train_y: np.ndarray, batch_size: <span class="built_in">int</span>, epochs: <span class="built_in">int</span>, lr: <span class="built_in">float</span></span>) -&gt; <span class="built_in">float</span>:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">        Returns:</span></span><br><span class="line"><span class="string">            loss: mean loss for train_x</span></span><br><span class="line"><span class="string">        &quot;&quot;&quot;</span></span><br><span class="line">        losses = []</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, train_x.shape[<span class="number">0</span>], batch_size):</span><br><span class="line">            inputs, targets = train_x[i:i+batch_size], train_y[i:i+batch_size]</span><br><span class="line"></span><br><span class="line">            <span class="comment"># forward</span></span><br><span class="line">            logits = self.forward(inputs, <span class="literal">True</span>)</span><br><span class="line">            loss = self.loss_func.forward(logits, targets)</span><br><span class="line">            losses.append(loss)</span><br><span class="line"></span><br><span class="line">            <span class="comment"># backward</span></span><br><span class="line">            last_x_grad = self.loss_func.backward(logits, targets)</span><br><span class="line">            self.backward(last_x_grad)</span><br><span class="line"></span><br><span class="line">            <span class="comment"># update</span></span><br><span class="line">            self.update(lr)</span><br><span class="line"></span><br><span class="line">            <span class="comment"># clear temp values</span></span><br><span class="line">            self.layer_inputs.clear()</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">sum</span>(losses) / <span class="built_in">len</span>(losses)</span><br></pre></td></tr></table></figure>
-
-<h3 id="测试和预测"><a href="#测试和预测" class="headerlink" title="测试和预测"></a>测试和预测</h3><p>测试和训练步骤是类似的, 但是不需要计算损失和梯度, 同时也不需要保留中间计算结果.</p>
-<p>而预测则是在 <code>forward</code> 的基础上, 将输出结果使用 <code>Softmax</code> 函数转换成概率值, 公式如下:</p>
-<p>$$<br>\begin{aligned}<br>  Softmax(x_{ij}) &amp;= \frac{\exp\left( {x_{ij}} \right)}{\sum_{j=1}^{C}{\exp\left(x_{ij}\right)}} \\<br>  ~ &amp;= \frac{\exp\left( {x_{ij} - \max_{j=1}^{C}{x_{ij}}} \right)}{\sum_{j=1}^{C}{\exp\left(x_{ij} - \max_{j=1}^{C}{x_{ij}}\right)}} \\<br>  ~ &amp;= \frac{\exp\left( {x_{ij}&#39;} \right)}{\sum_{j=1}^{C}{\exp\left(x_{ij}&#39;\right)}}<br>\end{aligned}<br>$$</p>
-<p>其实就是在计算交叉熵损失中间 $\log$ 括号内的内容, 并且同样可以减去最大值来防止数据溢出.</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">ConvolutionNeuralNetwork</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">    Conv -&gt; Pool -&gt; ReLU -&gt; Conv -&gt; Pool -&gt; ReLU -&gt; Flatten -&gt; Linear -&gt; CrossEntropy</span></span><br><span class="line"><span class="string">    &quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>) -&gt; <span class="literal">None</span>: ...</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">forward</span>(<span class="params">self, x: np.ndarray, keepgrad: <span class="built_in">bool</span> = <span class="literal">False</span></span>) -&gt; np.ndarray: ...</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">backward</span>(<span class="params">self, last_x_grad: np.ndarray</span>) -&gt; np.ndarray: ...</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">update</span>(<span class="params">self, lr: <span class="built_in">float</span></span>) -&gt; <span class="literal">None</span>: ...</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">train</span>(<span class="params">self, train_x: np.ndarray, train_y: np.ndarray, batch_size: <span class="built_in">int</span>, epochs: <span class="built_in">int</span>, lr: <span class="built_in">float</span></span>) -&gt; <span class="built_in">float</span>: ...</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">test</span>(<span class="params">self, test_x: np.ndarray, test_y: np.ndarray, batch_size: <span class="built_in">int</span></span>) -&gt; <span class="built_in">float</span>:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">        Returns:</span></span><br><span class="line"><span class="string">            loss: mean loss for test_x</span></span><br><span class="line"><span class="string">        &quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">        losses = []</span><br><span class="line">        <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, test_x.shape[<span class="number">0</span>], batch_size):</span><br><span class="line">            inputs, targets = test_x[i:i+batch_size], test_y[i:i+batch_size]</span><br><span class="line"></span><br><span class="line">            <span class="comment"># forward</span></span><br><span class="line">            logits = self.forward(inputs)</span><br><span class="line">            loss = self.loss_func.forward(logits, targets)</span><br><span class="line">            losses.append(loss)</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">sum</span>(losses) / <span class="built_in">len</span>(losses)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">predict</span>(<span class="params">self, x: np.ndarray</span>) -&gt; np.ndarray:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">        Args:</span></span><br><span class="line"><span class="string">            x: (B, C_ch, H, W), images</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">        Returns:</span></span><br><span class="line"><span class="string">            x: (B, C_cls), probs by softmax</span></span><br><span class="line"><span class="string">        &quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">        x = self.forward(x)</span><br><span class="line">        exp_x = np.exp(x - x.<span class="built_in">max</span>(-<span class="number">1</span>, keepdims=<span class="literal">True</span>))</span><br><span class="line">        outputs = exp_x / exp_x.<span class="built_in">sum</span>(-<span class="number">1</span>, keepdims=<span class="literal">True</span>)</span><br><span class="line">        <span class="keyword">return</span> outputs</span><br></pre></td></tr></table></figure>
-
-<h2 id="训练并评估网络"><a href="#训练并评估网络" class="headerlink" title="训练并评估网络"></a>训练并评估网络</h2><p>完成网络搭建后, 接下来就是进行训练和评估. 先贴上完整的代码.</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    np.random.seed(<span class="number">1234</span>)</span><br><span class="line"></span><br><span class="line">    train_x, train_y = load_dataset(<span class="string">&quot;./cv-data/train&quot;</span>, <span class="literal">True</span>)</span><br><span class="line">    test_x, test_y = load_dataset(<span class="string">&quot;./cv-data/test&quot;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="built_in">print</span>(train_x.shape, train_y.shape)</span><br><span class="line">    <span class="built_in">print</span>(test_x.shape, test_y.shape)</span><br><span class="line"></span><br><span class="line">    batch_size = <span class="number">100</span></span><br><span class="line">    epochs = <span class="number">200</span></span><br><span class="line">    lr = <span class="number">0.1</span></span><br><span class="line">    cnn = ConvolutionNeuralNetwork()</span><br><span class="line"></span><br><span class="line">    train_losses = []</span><br><span class="line">    test_losses = []</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;=============== Begin Train ===============&quot;</span>)</span><br><span class="line">    start_time = time.time()</span><br><span class="line">    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(epochs):</span><br><span class="line">        train_loss = cnn.train(train_x, train_y, batch_size, epochs, lr)</span><br><span class="line">        test_loss = cnn.test(test_x, test_y, batch_size)</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;Epoch: <span class="subst">&#123;i + <span class="number">1</span>:3d&#125;</span> Train Loss: <span class="subst">&#123;train_loss:<span class="number">.4</span>f&#125;</span> Test Loss: <span class="subst">&#123;test_loss:<span class="number">.4</span>f&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line">        train_losses.append(train_loss)</span><br><span class="line">        test_losses.append(test_loss)</span><br><span class="line"></span><br><span class="line">    time_elapsed = time.time() - start_time</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;=============== End Train: <span class="subst">&#123;time_elapsed / <span class="number">60</span>:<span class="number">.2</span>f&#125;</span> min ===============&quot;</span>)</span><br><span class="line"></span><br><span class="line">    train_losses = np.array(train_losses)</span><br><span class="line">    test_losses = np.array(test_losses)</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 绘制损失变化曲线, 忽略第一轮损失</span></span><br><span class="line">    plt.plot(np.arange(train_losses.shape[<span class="number">0</span>]-<span class="number">1</span>), train_losses[<span class="number">1</span>:], label=<span class="string">&quot;train&quot;</span>)</span><br><span class="line">    plt.plot(np.arange(test_losses.shape[<span class="number">0</span>]-<span class="number">1</span>), test_losses[<span class="number">1</span>:], label=<span class="string">&quot;test&quot;</span>)</span><br><span class="line">    plt.legend()</span><br><span class="line">    plt.savefig(<span class="string">&quot;loss.png&quot;</span>)</span><br><span class="line"></span><br><span class="line">    y_true = train_y</span><br><span class="line">    y_pred = cnn.predict(train_x).argmax(-<span class="number">1</span>)</span><br><span class="line">    report = classification_report(y_true, y_pred, digits=<span class="number">4</span>)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;=============== Classification Report: Train ===============&quot;</span>)</span><br><span class="line">    <span class="built_in">print</span>(report)</span><br><span class="line"></span><br><span class="line">    y_true = test_y</span><br><span class="line">    y_pred = cnn.predict(test_x).argmax(-<span class="number">1</span>)</span><br><span class="line">    report = classification_report(y_true, y_pred, digits=<span class="number">4</span>)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;=============== Classification Report: Test ===============&quot;</span>)</span><br><span class="line">    <span class="built_in">print</span>(report)</span><br></pre></td></tr></table></figure>
-
-<p>这里为了稳定结果, 固定了一下随机种子为 <code>1234</code>.</p>
-<p>有三个训练的超参数:</p>
-<ul>
-<li><code>batch_size</code>: 每一轮 mini-batch 的大小.</li>
-<li><code>epochs</code>: 共训练多少轮.</li>
-<li><code>lr</code>: 网络学习率.</li>
-</ul>
-<p>具体填多少得反复尝试<del>也是炼丹的精髓</del>, 这里学习率是尝试后收敛比较快而且比较稳定的一个值.</p>
-<p>中途把每一轮的损失记录一下, 并且用 <code>matplotlib.pyplot</code> 画个简单的曲线图, 对比一下训练集和测试集损失随轮数的变化关系.</p>
-<p>最后借用一下 <code>classification_report</code> 来看看网络在训练集和测试集上的分类性能报告.</p>
-<p>200 轮的训练大概跑了 20 分钟左右, 挺久的.</p>
-<p>损失曲线图:</p>
-<p><img data-src="/static/image/cnn-numpy-3/loss.png" alt="loss.jpg"></p>
-<p>分类性能报告:</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">=============== Classification Report: Train ===============</span><br><span class="line">              precision    recall  f1-score   support</span><br><span class="line"></span><br><span class="line">           0     0.9970    0.9900    0.9935       999</span><br><span class="line">           1     0.9955    0.9928    0.9941      1106</span><br><span class="line">           2     0.9871    0.9765    0.9818      1020</span><br><span class="line">           3     0.9814    0.9786    0.9800      1027</span><br><span class="line">           4     0.9958    0.9712    0.9834       973</span><br><span class="line">           5     0.9821    0.9854    0.9838       891</span><br><span class="line">           6     0.9959    0.9939    0.9949       977</span><br><span class="line">           7     0.9750    0.9887    0.9818      1063</span><br><span class="line">           8     0.9567    0.9888    0.9725       984</span><br><span class="line">           9     0.9781    0.9771    0.9776       960</span><br><span class="line"></span><br><span class="line">    accuracy                         0.9844     10000</span><br><span class="line">   macro avg     0.9845    0.9843    0.9843     10000</span><br><span class="line">weighted avg     0.9845    0.9844    0.9844     10000</span><br><span class="line"></span><br><span class="line">=============== Classification Report: Test ===============</span><br><span class="line">              precision    recall  f1-score   support</span><br><span class="line"></span><br><span class="line">           0     0.9517    0.9848    0.9679       460</span><br><span class="line">           1     0.9723    0.9825    0.9774       571</span><br><span class="line">           2     0.9618    0.9491    0.9554       530</span><br><span class="line">           3     0.9298    0.9540    0.9418       500</span><br><span class="line">           4     0.9630    0.9360    0.9493       500</span><br><span class="line">           5     0.9538    0.9518    0.9528       456</span><br><span class="line">           6     0.9581    0.9416    0.9498       462</span><br><span class="line">           7     0.9384    0.9219    0.9300       512</span><br><span class="line">           8     0.9039    0.9427    0.9229       489</span><br><span class="line">           9     0.9324    0.9019    0.9169       520</span><br><span class="line"></span><br><span class="line">    accuracy                         0.9466      5000</span><br><span class="line">   macro avg     0.9465    0.9466    0.9464      5000</span><br><span class="line">weighted avg     0.9468    0.9466    0.9466      5000</span><br></pre></td></tr></table></figure>
-
-<p>效果还不错, 损失曲线也很经典, 大约从 15 轮开始收敛, 120 轮左右测试集损失就差不多到底了. 中途试过一些别的随机种子, 收敛速度有差异, 但是最终的损失值都差不多.</p>
-<p>分类性能的话, 训练集的 F1 值和测试集差了 4% 左右, 看着也还不错, 正常表现.</p>
-<h2 id="进一步探索"><a href="#进一步探索" class="headerlink" title="进一步探索"></a>进一步探索</h2><p>到这里我们就已经彻底完成了基于纯 NumPy 手工搭建的卷积神经网络了, 从这个过程中我们可以了解到很多底层原理以及一些细节问题, 比如参数的初始化和训练超参数的调节. 大部分时间我们都是使用深度学习框架来完成这些事情, 我们只需要专注于搭积木即可. 这里联系一下我常用的 PyTorch 库, 里面内置了很多不同的模块, 分别对应整个网络搭建和训练过程中的基本环节.</p>
-<ul>
-<li><code>torch.utils.data</code>: 数据处理模块, 控制数据的读取和迭代方式.</li>
-<li><code>torch.nn</code>: 常用的网络模块, 例如 <code>Linear</code> 和 <code>Conv2d</code>.</li>
-<li><code>torch.nn.functional</code>: <code>torch.nn</code> 中模块的函数形式, 需要手动传入计算的参数.</li>
-<li><code>torch.nn.init</code>: 不同的网络参数初始化方法.</li>
-<li><code>torch.optim</code>: 优化器模块, 包含不同的学习率调整算法, 控制网络的优化过程.</li>
-</ul>
-<p>这是一些常用的, 还有很多, 可以去看看 <span class="exturl" data-url="aHR0cHM6Ly9weXRvcmNoLm9yZy9kb2NzL3N0YWJsZS9pbmRleC5odG1s">PyTorch 文档<i class="fa fa-external-link-alt"></i></span>并加以实践.</p>
-<h2 id="后记"><a href="#后记" class="headerlink" title="后记"></a>后记</h2><p>这份文档写了很久, 起因是觉得要是下次再碰到相关的问题, 自己有轮子和内容就不用上网找了<del>属实是闲着没事</del>. 前后花了一两周的时间, 因为要从头跑一份代码, 然后又是调公式又是画图, 不过算是彻底复习了一遍神经网络, 把很多深度学习框架的使用原理都串起来了, 还是挺好的.</p>
-<p>这个系列就此圆满结束<del>作业报告从此一劳永逸</del>.</p>
-]]></content>
-      <categories>
-        <category>代码块</category>
-      </categories>
-      <tags>
-        <tag>手写数字识别</tag>
-        <tag>卷积神经网络</tag>
-        <tag>深度学习</tag>
-        <tag>pytorch</tag>
       </tags>
   </entry>
   <entry>
@@ -3368,6 +3368,68 @@
       </tags>
   </entry>
   <entry>
+    <title>MultiheadAttention 使用方法</title>
+    <url>//posts/2024/01/22/multiheadattention/</url>
+    <content><![CDATA[<p>记录一下 PyTorch 中多头注意力 <span class="exturl" data-url="aHR0cHM6Ly9weXRvcmNoLm9yZy9kb2NzL3N0YWJsZS9nZW5lcmF0ZWQvdG9yY2gubm4uTXVsdGloZWFkQXR0ZW50aW9uLmh0bWw=">MultiheadAttention<i class="fa fa-external-link-alt"></i></span> 的使用方法, 主要是对维度变换的过程梳理.</p>
+<span id="more"></span>
+
+<h2 id="前言"><a href="#前言" class="headerlink" title="前言"></a>前言</h2><p>在 PyTorch 的文档中, 对于 <span class="exturl" data-url="aHR0cHM6Ly9weXRvcmNoLm9yZy9kb2NzL3N0YWJsZS9nZW5lcmF0ZWQvdG9yY2gubm4uTXVsdGloZWFkQXR0ZW50aW9uLmh0bWw=">MultiheadAttention<i class="fa fa-external-link-alt"></i></span> 类有着这么几个与维度有关的构造参数, 影响 <code>forward</code> 传入的 <code>query</code>, <code>key</code>, <code>value</code> 的形状:</p>
+<blockquote>
+<ul>
+<li><code>embed_dim</code> – Total dimension of the model.</li>
+<li><code>num_heads</code> – Number of parallel attention heads. Note that <code>embed_dim</code> will be split across <code>num_heads</code> (i.e. each head will have dimension <code>embed_dim // num_heads</code>).</li>
+<li><code>kdim</code> – Total number of features for keys. Default: <code>None</code> (uses <code>kdim</code>=<code>embed_dim</code>).</li>
+<li><code>vdim</code> – Total number of features for values. Default: <code>None</code> (uses <code>vdim</code>=<code>embed_dim</code>).</li>
+</ul>
+</blockquote>
+<p>在使用自注意力的时候, 前向传播只需要填入相同的参数作为 <code>query</code>, <code>key</code>, <code>value</code>, 不用考虑太多, 但是需要使用填入具有不同维度的 <code>query</code>, <code>key</code>, <code>value</code> 时, 则会令一些不熟悉的新手晕头转向.</p>
+<h2 id="注意力机制"><a href="#注意力机制" class="headerlink" title="注意力机制"></a>注意力机制</h2><div class="note info"><p>以下输入并不是 <code>MultiheadAttention</code> 的输入, 只是注意力部分的输入.</p>
+</div>
+
+<p>设有三个独立的张量 $Q_{B \times L \times d_k}$, $K_{B \times S \times d_k}$, $V_{B \times S \times d_v}$ 为注意力的输入, 其中 $B$ 指批大小, $L$ 指 $Q$ 的序列长, $S$ 指 $K$ 和 $V$ 的序列长, 那么可以知道输入:</p>
+<ul>
+<li>$Q$, $K$ 的每个元素长度 (特征数) 相同, 而 $V$ 可以具有独立的元素长度.</li>
+<li>$Q$ 的序列长度是独立的, 而 $K$ 和 $V$ 的序列长度必须相等, 因为它们的元素成对出现.</li>
+</ul>
+<p>下一步则是计算注意力, 也就是经典公式:</p>
+<p>$$<br>Attention(Q, K, V) = softmax(\frac{QK^\top}{\sqrt{d_k}})V<br>$$</p>
+<p>中间的 $QK^\top$ 将会得到一个 $B \times L \times S$ 的张量, 也就是为每个样本生成了一个 $L \times S$ 的矩阵, 而这个矩阵中间的每个元素就是 $Q$ 和 $K$ 中每个元素的内积.</p>
+<p><img data-src="/static/image/multiheadattention/attention.jpg" alt="attention"></p>
+<p>如上图所示是一个样本的计算过程, 在获取内积结果之后, 对每一行进行 softmax 操作, 目的是得到 $K$ 中每个元素对于 $Q$ 的每个元素的权重, 然后将与 $K$ 匹配的 $V$ 中的值进行加权平均.</p>
+<p>对 $Q$ 中的每个元素来说, 相当于是从一个 KV 表中通过对关键字 (<strong>Key</strong>) 的查询 (<strong>Query</strong>), 来获得了对应每一个值 (<strong>Value</strong>) 的权重, 最后对整个表进行加权平均, 得到了查询结果.</p>
+<h2 id="多头注意力"><a href="#多头注意力" class="headerlink" title="多头注意力"></a>多头注意力</h2><p>上一节中我们回顾了注意力部分的内容, 而在完整的注意力模型里, 还有多头处理.</p>
+<p>现在, 设我们的原始输入 <code>query</code>, <code>key</code>, <code>value</code> 形状分别为 $(B, L, E_q)$, $(B, S, E_k)$, $(B, S, E_v)$, 然后还有一个 $d_{model}$, 模型使用的隐藏层大小, 以及 $h$, 模型使用的注意力头数.</p>
+<p>此时, 我们将会有 $h$ 个线性投影矩阵, 记为 $W^Q_i, W^K_i, W^V_i, i = 0, \ldots, h - 1$, 它们的形状分别为 $(E_q, d_k)$, $(E_k, d_k)$, $(E_v, d_v)$.</p>
+<p>每一组 $W^*_i$ 都形成一组注意力头, 对输入的 <code>query</code>, <code>key</code>, <code>value</code> 投影出一组 $Q_i, K_i, V_i$, 并计算出不同方面的 $Attention(Q_i, K_i, V_i)$ 注意力结果.</p>
+<p>最后将 $h$ 个长度为 $d_v$ 的注意力结果拼接起来, 将拼接后的结果与一个 $W^O_{hd_v \times d_{model}}$ 进行运算, 得到最后的多头注意力输出, 形状为 $(B, L, d_{model})$.</p>
+<h2 id="PyTorch-中的参数设置"><a href="#PyTorch-中的参数设置" class="headerlink" title="PyTorch 中的参数设置"></a>PyTorch 中的参数设置</h2><p>在 PyTorch 的实现中:</p>
+<ul>
+<li>参数 <code>embed_size</code> 对应 $E_q$.</li>
+<li>参数 <code>k_dim</code> 对应 $E_k$.</li>
+<li>参数 <code>v_dim</code> 对应 $E_v$.</li>
+<li>参数 <code>num_heads</code> 对应 $h$.</li>
+<li>$d_{model} = E_q$, 也就是限制了输入 <code>query</code> 的维度和模型的输出维度相同.</li>
+<li>$d_k = d_{model} / h$, 要求 <code>embed_size</code> 能够整除 <code>num_heads</code>.</li>
+<li>$d_v = d_k$, 即输入注意力的 $V_i$ 与 $Q_i, K_i$ 特征数相同, 输出的注意力结果特征数与输入相同.</li>
+<li>$hd_v = d_{model}$. 当 $h = 1$ 时, 有 $d_v = d_k = d_{model} = E_q$.</li>
+</ul>
+<p>可以看出 PyTorch 内部实现隐含了很多处的维度相等, 并不支持所有的细节调整, 但是完成原始论文中的要求还是绰绰有余.</p>
+<h2 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h2><ol>
+<li><span class="exturl" data-url="aHR0cHM6Ly9kb2kub3JnLzEwLjQ4NTUwL2FyWGl2LjE3MDYuMDM3NjI=">Attention is All you Need<i class="fa fa-external-link-alt"></i></span></li>
+<li><span class="exturl" data-url="aHR0cHM6Ly9qYWxhbW1hci5naXRodWIuaW8vaWxsdXN0cmF0ZWQtdHJhbnNmb3JtZXIv">The Illustrated Transformer<i class="fa fa-external-link-alt"></i></span></li>
+<li><span class="exturl" data-url="aHR0cHM6Ly9weXRvcmNoLm9yZy9kb2NzL3N0YWJsZS9nZW5lcmF0ZWQvdG9yY2gubm4uTXVsdGloZWFkQXR0ZW50aW9uLmh0bWw=">torch.nn.MultiheadAttention<i class="fa fa-external-link-alt"></i></span></li>
+</ol>
+]]></content>
+      <categories>
+        <category>阅读笔记</category>
+      </categories>
+      <tags>
+        <tag>PyTorch</tag>
+        <tag>MultiheadAttention</tag>
+        <tag>NLP</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>扩散模型阅读笔记</title>
     <url>//posts/2022/10/29/diffusion-model/</url>
     <content><![CDATA[<p>本文是对知乎的一篇文章<span class="exturl" data-url="aHR0cHM6Ly96aHVhbmxhbi56aGlodS5jb20vcC81NDgxMTI3MTE=">扩散模型 Diffusion Models - 原理篇<i class="fa fa-external-link-alt"></i></span>的摘要性总结.</p>
@@ -3428,68 +3490,6 @@
         <tag>图像生成</tag>
         <tag>扩散模型</tag>
         <tag>Diffusion Model</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>MultiheadAttention 使用方法</title>
-    <url>//posts/2024/01/22/multiheadattention/</url>
-    <content><![CDATA[<p>记录一下 PyTorch 中多头注意力 <span class="exturl" data-url="aHR0cHM6Ly9weXRvcmNoLm9yZy9kb2NzL3N0YWJsZS9nZW5lcmF0ZWQvdG9yY2gubm4uTXVsdGloZWFkQXR0ZW50aW9uLmh0bWw=">MultiheadAttention<i class="fa fa-external-link-alt"></i></span> 的使用方法, 主要是对维度变换的过程梳理.</p>
-<span id="more"></span>
-
-<h2 id="前言"><a href="#前言" class="headerlink" title="前言"></a>前言</h2><p>在 PyTorch 的文档中, 对于 <span class="exturl" data-url="aHR0cHM6Ly9weXRvcmNoLm9yZy9kb2NzL3N0YWJsZS9nZW5lcmF0ZWQvdG9yY2gubm4uTXVsdGloZWFkQXR0ZW50aW9uLmh0bWw=">MultiheadAttention<i class="fa fa-external-link-alt"></i></span> 类有着这么几个与维度有关的构造参数, 影响 <code>forward</code> 传入的 <code>query</code>, <code>key</code>, <code>value</code> 的形状:</p>
-<blockquote>
-<ul>
-<li><code>embed_dim</code> – Total dimension of the model.</li>
-<li><code>num_heads</code> – Number of parallel attention heads. Note that <code>embed_dim</code> will be split across <code>num_heads</code> (i.e. each head will have dimension <code>embed_dim // num_heads</code>).</li>
-<li><code>kdim</code> – Total number of features for keys. Default: <code>None</code> (uses <code>kdim</code>=<code>embed_dim</code>).</li>
-<li><code>vdim</code> – Total number of features for values. Default: <code>None</code> (uses <code>vdim</code>=<code>embed_dim</code>).</li>
-</ul>
-</blockquote>
-<p>在使用自注意力的时候, 前向传播只需要填入相同的参数作为 <code>query</code>, <code>key</code>, <code>value</code>, 不用考虑太多, 但是需要使用填入具有不同维度的 <code>query</code>, <code>key</code>, <code>value</code> 时, 则会令一些不熟悉的新手晕头转向.</p>
-<h2 id="注意力机制"><a href="#注意力机制" class="headerlink" title="注意力机制"></a>注意力机制</h2><div class="note info"><p>以下输入并不是 <code>MultiheadAttention</code> 的输入, 只是注意力部分的输入.</p>
-</div>
-
-<p>设有三个独立的张量 $Q_{B \times L \times d_k}$, $K_{B \times S \times d_k}$, $V_{B \times S \times d_v}$ 为注意力的输入, 其中 $B$ 指批大小, $L$ 指 $Q$ 的序列长, $S$ 指 $K$ 和 $V$ 的序列长, 那么可以知道输入:</p>
-<ul>
-<li>$Q$, $K$ 的每个元素长度 (特征数) 相同, 而 $V$ 可以具有独立的元素长度.</li>
-<li>$Q$ 的序列长度是独立的, 而 $K$ 和 $V$ 的序列长度必须相等, 因为它们的元素成对出现.</li>
-</ul>
-<p>下一步则是计算注意力, 也就是经典公式:</p>
-<p>$$<br>Attention(Q, K, V) = softmax(\frac{QK^\top}{\sqrt{d_k}})V<br>$$</p>
-<p>中间的 $QK^\top$ 将会得到一个 $B \times L \times S$ 的张量, 也就是为每个样本生成了一个 $L \times S$ 的矩阵, 而这个矩阵中间的每个元素就是 $Q$ 和 $K$ 中每个元素的内积.</p>
-<p><img data-src="/static/image/multiheadattention/attention.jpg" alt="attention"></p>
-<p>如上图所示是一个样本的计算过程, 在获取内积结果之后, 对每一行进行 softmax 操作, 目的是得到 $K$ 中每个元素对于 $Q$ 的每个元素的权重, 然后将与 $K$ 匹配的 $V$ 中的值进行加权平均.</p>
-<p>对 $Q$ 中的每个元素来说, 相当于是从一个 KV 表中通过对关键字 (<strong>Key</strong>) 的查询 (<strong>Query</strong>), 来获得了对应每一个值 (<strong>Value</strong>) 的权重, 最后对整个表进行加权平均, 得到了查询结果.</p>
-<h2 id="多头注意力"><a href="#多头注意力" class="headerlink" title="多头注意力"></a>多头注意力</h2><p>上一节中我们回顾了注意力部分的内容, 而在完整的注意力模型里, 还有多头处理.</p>
-<p>现在, 设我们的原始输入 <code>query</code>, <code>key</code>, <code>value</code> 形状分别为 $(B, L, E_q)$, $(B, S, E_k)$, $(B, S, E_v)$, 然后还有一个 $d_{model}$, 模型使用的隐藏层大小, 以及 $h$, 模型使用的注意力头数.</p>
-<p>此时, 我们将会有 $h$ 个线性投影矩阵, 记为 $W^Q_i, W^K_i, W^V_i, i = 0, \ldots, h - 1$, 它们的形状分别为 $(E_q, d_k)$, $(E_k, d_k)$, $(E_v, d_v)$.</p>
-<p>每一组 $W^*_i$ 都形成一组注意力头, 对输入的 <code>query</code>, <code>key</code>, <code>value</code> 投影出一组 $Q_i, K_i, V_i$, 并计算出不同方面的 $Attention(Q_i, K_i, V_i)$ 注意力结果.</p>
-<p>最后将 $h$ 个长度为 $d_v$ 的注意力结果拼接起来, 将拼接后的结果与一个 $W^O_{hd_v \times d_{model}}$ 进行运算, 得到最后的多头注意力输出, 形状为 $(B, L, d_{model})$.</p>
-<h2 id="PyTorch-中的参数设置"><a href="#PyTorch-中的参数设置" class="headerlink" title="PyTorch 中的参数设置"></a>PyTorch 中的参数设置</h2><p>在 PyTorch 的实现中:</p>
-<ul>
-<li>参数 <code>embed_size</code> 对应 $E_q$.</li>
-<li>参数 <code>k_dim</code> 对应 $E_k$.</li>
-<li>参数 <code>v_dim</code> 对应 $E_v$.</li>
-<li>参数 <code>num_heads</code> 对应 $h$.</li>
-<li>$d_{model} = E_q$, 也就是限制了输入 <code>query</code> 的维度和模型的输出维度相同.</li>
-<li>$d_k = d_{model} / h$, 要求 <code>embed_size</code> 能够整除 <code>num_heads</code>.</li>
-<li>$d_v = d_k$, 即输入注意力的 $V_i$ 与 $Q_i, K_i$ 特征数相同, 输出的注意力结果特征数与输入相同.</li>
-<li>$hd_v = d_{model}$. 当 $h = 1$ 时, 有 $d_v = d_k = d_{model} = E_q$.</li>
-</ul>
-<p>可以看出 PyTorch 内部实现隐含了很多处的维度相等, 并不支持所有的细节调整, 但是完成原始论文中的要求还是绰绰有余.</p>
-<h2 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h2><ol>
-<li><span class="exturl" data-url="aHR0cHM6Ly9kb2kub3JnLzEwLjQ4NTUwL2FyWGl2LjE3MDYuMDM3NjI=">Attention is All you Need<i class="fa fa-external-link-alt"></i></span></li>
-<li><span class="exturl" data-url="aHR0cHM6Ly9qYWxhbW1hci5naXRodWIuaW8vaWxsdXN0cmF0ZWQtdHJhbnNmb3JtZXIv">The Illustrated Transformer<i class="fa fa-external-link-alt"></i></span></li>
-<li><span class="exturl" data-url="aHR0cHM6Ly9weXRvcmNoLm9yZy9kb2NzL3N0YWJsZS9nZW5lcmF0ZWQvdG9yY2gubm4uTXVsdGloZWFkQXR0ZW50aW9uLmh0bWw=">torch.nn.MultiheadAttention<i class="fa fa-external-link-alt"></i></span></li>
-</ol>
-]]></content>
-      <categories>
-        <category>阅读笔记</category>
-      </categories>
-      <tags>
-        <tag>PyTorch</tag>
-        <tag>MultiheadAttention</tag>
-        <tag>NLP</tag>
       </tags>
   </entry>
   <entry>

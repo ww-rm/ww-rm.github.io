@@ -49,6 +49,38 @@
     margin-right: 3px;
 }
 
+.share-preview-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.share-preview-button svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.share-preview-button:hover,
+.share-preview-button:focus-visible {
+    color: #1677c8;
+}
+
+#share-status {
+    margin-left: 5px;
+    color: #555;
+}
+
 #current-loading {
     color: red;
 }
