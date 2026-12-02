@@ -83,8 +83,14 @@ function createSpineObject(skelFileData, atlasFileData, textureLoader, scale = 1
 function resize() {
     let offsetX = spineObjects.length ? Math.min(...spineObjects.map(e => e.bounds.offset.x)) : 0;
     let offsetY = spineObjects.length ? Math.min(...spineObjects.map(e => e.bounds.offset.y)) : 0;
-    let sizeX = spineObjects.length ? Math.max(...spineObjects.map(e => e.bounds.size.x)) : canvas.width;
-    let sizeY = spineObjects.length ? Math.max(...spineObjects.map(e => e.bounds.size.y)) : canvas.height;
+    let maxX = spineObjects.length
+        ? Math.max(...spineObjects.map(e => e.bounds.offset.x + e.bounds.size.x))
+        : canvas.width;
+    let maxY = spineObjects.length
+        ? Math.max(...spineObjects.map(e => e.bounds.offset.y + e.bounds.size.y))
+        : canvas.height;
+    let sizeX = maxX - offsetX;
+    let sizeY = maxY - offsetY;
     let centerX = offsetX + sizeX / 2;
     let centerY = offsetY + sizeY / 2;
     let scale = Math.max(sizeX / canvas.width, sizeY / canvas.height);
@@ -151,7 +157,10 @@ function render(timestamp) {
             } catch (error) {
                 obj.renderError = error;
                 console.error("Spine 渲染失败:", error);
-                document.getElementById("current-loading").textContent = "Spine 渲染异常，已停止该骨骼的渲染";
+                if (requestedSkinName === committedSkinName) {
+                    document.getElementById("current-loading").textContent =
+                        "Spine 渲染异常，已停止该骨骼的渲染";
+                }
             } finally {
                 try {
                     if (batchStarted) batcher.end();
@@ -275,7 +284,8 @@ function loadSkin(skinName) {
         orderedSpines.forEach(({ spineData, index }) => {
             let skelFileData = manager.get(spineData.skelUrl);
             let atlasFileData = manager.get(spineData.atlasUrl);
-            if (!skelFileData || !atlasFileData) return;
+            const texturesLoaded = spineData.pageUrls.every(path => manager.get(path));
+            if (!skelFileData || !atlasFileData || !texturesLoaded) return;
 
             let textureLoader = path => manager.get(skinMeta.prefix + path);
             try {
@@ -473,7 +483,8 @@ function setAnimationList() {
     animationSelect.innerHTML = "";
     if (spineObjects.length <= 0) return;
 
-    let animationNames = spineObjects[0].animations;
+    let animationNames = [...new Set(spineObjects.flatMap(spineObject => spineObject.animations))];
+    if (animationNames.length === 0) return;
     let sortedAnimationNames = animationNames.slice().sort(compareAlphabetically);
 
     sortedAnimationNames.forEach(name => {
