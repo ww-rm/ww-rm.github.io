@@ -1143,6 +1143,104 @@
       </tags>
   </entry>
   <entry>
+    <title>腾讯测试开发实习面试经验分享</title>
+    <url>//posts/2024/03/19/tencent-intership-interview/</url>
+    <content><![CDATA[<p>腾讯 IEG 25 届测试开发实习生面试经验分享.</p>
+<span id="more"></span>
+
+<h2 id="前言"><a href="#前言" class="headerlink" title="前言"></a>前言</h2><p>寒假前发了一个腾讯的专项实习通知, 时间很早, 2月底就开始投了.</p>
+<p>然而寒假还是摸了一个月的鱼, 不过抱着试一试的心态, 月底还是投了一下测试开发, 毕竟力扣才刚开始刷, 八股一行没看, 心里着实慌得很, 而且还是第一次面试. 虽然在此之前偶尔刷到过一些面经, 但是真的轮到自己的时候, 还是很紧张的.</p>
+<p>投了简历之后, 要先做一个测评, 必须要做了才能进下一个流程.</p>
+<p>测评分三部分:</p>
+<ol>
+<li>第一部分是一大堆选择题加一道简答题, 就是一些职场场景题, 按自己想法慢慢做就行了.</li>
+<li>第二部分和第一部分差不多, 但是只有选择题.</li>
+<li>第三部分是智力题, 和公务员的行测差不多, 说实话我几乎都是蒙的, 但是问题不大.</li>
+</ol>
+<p>三部分可以分开做, 不过确实要一点耐心和时间, 总共做了 30 + 30 + 30 = 90 分钟的时间.</p>
+<p>做完之后就可以等着面试邀请函了, 邮箱和短信都会有通知.</p>
+<p>2 月底做的测评, 3 月初收到的面试邀请函, 中间隔了 5 天左右, 所以还是要稍微等一等.</p>
+<p>下面进正文. 信息发布群里的相关负责人说这一次投递相当于是实习的提前批, 因此可能面试流程看上去比秋招紧凑很多, 总共 3 轮:</p>
+<ol>
+<li>初试 (程序面). 其实就是技术面.</li>
+<li>复试 (初试). 也是技术面.</li>
+<li>HR 面试 (复试). 和 HR 聊天环节.</li>
+</ol>
+<h2 id="初试"><a href="#初试" class="headerlink" title="初试"></a>初试</h2><p>收到邀请函后一天进行一面.</p>
+<h3 id="算法题"><a href="#算法题" class="headerlink" title="算法题"></a>算法题</h3><p>开始面试之后, 面试官简单问了一下平常用什么语言居多, 电脑上是不是装了对应的 IDE, 然后发了两道题说先做一下, 给了 1 个小时的时间.</p>
+<p>题目可以在自己电脑写并且调试, 这一点相当友好, 有熟悉的环境和工具确实写起来压力小很多.</p>
+<p>但是腾讯会议远程面试, 这一面我全程都是共享桌面和开着视频的, 因此大伙也不要有什么侥幸心理, 冷静下来认真写代码就行了.</p>
+<p>题目不难, 就是选的力扣两道中等题, 一道是很经典的动态规划, 虽然之前没写过但是很熟悉解法, 很快就解决了.</p>
+<p>另外一道是一个双指针题, 好消息是, 它在我仅有的刷了的几十道题目里. 不过坏消息是, 当时刷的时候是临时想出来的奇怪方法, 面试的时候已经完全忘记当时咋写的了.<del>好在最后凭借模糊的记忆又临时想出来一个方法, 以至于面试官专门要我讲了一下这题思路.</del></p>
+<p>总共花了大概半个小时吧, 把两道题写完之后, 面试官会自己阅读代码, 并不需要提交然后测试样例或者讲解思路啥的, 主要是看你的代码书写习惯, 以及你算法思路的正确性, 当然你自己肯定得把题面里给的几个简单例子验证一下.<del>测开不测试这合理吗</del>.</p>
+<p>建议大家养成良好的代码风格, 平常多注重代码的可阅读性, 能让人比较容易的看清你的代码思路. 共享屏幕让面试官看着写代码还是有点压力的<del>相当于有人看着你写数学题</del>, 代码写的清楚点就算最后没做出来也能和面试官交流自己的思路, 不至于啥好印象都没有.</p>
+<h3 id="基础知识"><a href="#基础知识" class="headerlink" title="基础知识"></a>基础知识</h3><p>写完代码之后开始问八股了, 总结为: 真叫人摸不着头脑.jpg</p>
+<p>其实问的问题都不难, 真不难, 但是无奈我也是真没准备, 一丁点都没准备的那种.</p>
+<p>上来就是几个操作系统相关的问题, 我最近一次学操作系统还是大二的时候, 咱就是说, 真不记得啥了.</p>
+<p>问了进程怎么管理的, 进程和线程区别, 虚拟内存怎么管理的, 堆和栈的区别, 线程同步的方法.</p>
+<p>我只能凭着记忆勉强答一下, 也就一些基本概念吧.<del>甚至虚拟内存连概念都不记得了.</del></p>
+<p>然后还问了一些其他的, 比如快速排序怎么实现的, 负数是如何表示的, 先进先出和后进先出的区别, 甚至还问了一下知不知道关系数据库的范式是什么.<del>八百年前学的东西了, 我仅存的记忆告诉我似乎是用在表设计的时候减少冗余提高效率的.</del></p>
+<p>不过这一面是技术面, 面试官也是懂的, 也不会对着标准答案死抠定义, 你清楚这个知识点的话, 面试官听了自然明白, 尽量把自己会的内容清楚的表述出来就行, 不会的也就说自己对这方面应用的少, 不是很了解.</p>
+<h3 id="项目经历"><a href="#项目经历" class="headerlink" title="项目经历"></a>项目经历</h3><p>由于我没有实习经历, 所以接下来就直接问简历上的项目.<del>害, 之前看群里说一面可能就是撕几道题, 结果自己完全没看一下项目内容, 都忘得差不多了.</del></p>
+<p>我写了 4 个上去, 2 个个人项目, 2 个团队合作项目.</p>
+<p>面试官首先问觉得这几个项目里难度最高的是哪个, 能否介绍一下项目内容.</p>
+<p>我说了一个个人项目, <a href="/posts/2023/08/30/desktopsprite/">基于 Spine 的碧蓝航线桌宠</a>, 这个是当时自己感兴趣做的, 虽然是基于学习的心态做的自娱自乐程序, 但是确实对我来说挺难的, 因为专业从未接触过计算机图形学相关的内容, 而且也自学了一下原生的 win32 开发, 期间还遇到一些数学问题, 都折腾了挺久的.</p>
+<p>介绍了一下为什么做这个项目, 项目实现了些啥, 觉得最难的地方在哪, 怎么解决的诸如此类的.</p>
+<p>主要还是要熟悉自己的项目, 向面试官充分展示自己的能力水平, 不要让面试官觉得就是照着网上的教程随便做做了事, 要能体现自己在做这个项目途中解决问题的能力, 以及对自己的提升收获.</p>
+<p>不过运气比较好的是, 由于这一面远程面试我一开始是共享屏幕的, 加之这个项目是个桌宠, 很适合展示, 自己电脑上也一直在用, 源码也都还在, 所以就直接给面试官展示项目效果了. 顺带连源码都一起被看了一下, 问了一些具体逻辑的实现方法和类的设计.</p>
+<p>这个项目问完之后还问了其他的项目, 这个看具体情况吧, 认真答就好了.<del>也看自己的吹牛能力.</del></p>
+<h3 id="初试尾声"><a href="#初试尾声" class="headerlink" title="初试尾声"></a>初试尾声</h3><p>最后有一些经典的反问环节, 不过我当时太紧张了, 也没问啥, 反倒是面试官引导我是不是要了解点什么.</p>
+<p>其实事后想想以后可以提前准备一下的, 毕竟你投了简历, 肯定有一些想要了解的基本情况对吧.</p>
+<h2 id="复试"><a href="#复试" class="headerlink" title="复试"></a>复试</h2><p>结果出的很快, 刚面完晚上就收到复试邀请函了, 于是直接约的后一天继续二面.</p>
+<h3 id="自我介绍"><a href="#自我介绍" class="headerlink" title="自我介绍"></a>自我介绍</h3><p>简单介绍一下自己, 学校, 专业, 研究方向, 个人能力, 实习经历, 项目经历 (其实就是把自己简历上的内容过一遍, 只是我没经验, 结果被动的等着面试官问经历了, 没把话题聊开).</p>
+<p>经历简单描述一下就好, 可以等待面试官后续提问, 也可以自己主动介绍详细一点, 突出自己的技术栈.</p>
+<h3 id="自由交流"><a href="#自由交流" class="headerlink" title="自由交流"></a>自由交流</h3><p>如果说一面注重你的表面能力, 比如具体的代码能力, 项目经历, 量化的指标啥的, 那么这一面侧重于你的综合能力.</p>
+<p>从自我介绍开始, 最好的方式是你有所侧重的介绍自己, 然后让面试官能够自然而然的切入到一个你熟悉的话题里, 比如你介绍到某个项目经历时, 可以先发制人说说自己印象很深的点, 采用了什么技术, 掌握了什么技能, 之后面试官就会以此为话题继续深入了解你的能力.<del>别像我一样傻不拉几的.</del></p>
+<p>不同于一面, 这一面问题都比较发散并深入, 其实也更加注重于将来的工作内容, 例如我投的是测试开发, 除了问我项目的技术问题外, 还会着重问我项目的性能优化, 如何减少资源占用, 如何让整个项目结果更好, 而不仅仅是实现功能.</p>
+<p>同时问题也更偏向实际工程应用, 并不只是单纯实现一个算法片段, 而是要对项目的整体结构有清晰的认知, 知道项目的瓶颈在哪, 自己又是如何考虑解决的.</p>
+<p>拿我前面那个桌宠项目来说, 面试官除了问基本的项目逻辑外, 着重问了是否关注过程序的性能优化, 如何优化渲染过程中 CPU, 内存, GPU 的占用问题, 如何提高渲染的性能. 不过我没有系统性学习过, 对这些内容只能尽量答一些, 并且有些方面我也确实从没考虑过 (例如内存占用, 桌宠占用太小完全没考虑过).</p>
+<p>感觉还是挺注重程序性能的, 可能是游戏测开的原因?</p>
+<p>这部分内容太自由了, 都是思想上的交流, 可参考性很低, 比较看面试官, 认真回答自己的思考结果就好了.</p>
+<h3 id="场景题"><a href="#场景题" class="headerlink" title="场景题"></a>场景题</h3><p>聊完简历上的内容之后, 还是来了道场景题.</p>
+<p>具体的场景就不说了, 抽象一下就是, 有一群人, 他们之间存在好友关系, 假设这群人一定可以被划分成两个集合, 并且每个集合内的人互相不存在好友关系, 要如何实现这个划分过程.</p>
+<p>害, 说实话我一开始毫无头绪, 然后想了半天给了一个时间和空间复杂度都很高的方法, 显然是不太行的. 之后就是和面试官继续交流, 怎么优化算法. 这期间我乱扯了很多, 但是估计都没找到正道. 最后时间快到了, 我说我感觉暂时想不出来更好的方案了, 面试官也就结束这部分了.</p>
+<p>感觉这部分拉了, 自己平时确实也没怎么关注一些这样的算法问题. 不过就算不知道也要积极的说出自己的想法, 和面试官交流, 让面试官看到你解决问题的过程.</p>
+<p>(事后了解了一下这玩意叫二分图, 所有的顶点可以被划分为两个独立的集合, 使得每条边的两个顶点分别属于不同的集合. 其实挺简单的, 但是没办法, 面试的时候还完全没看图论相关内容.)</p>
+<h3 id="复试尾声"><a href="#复试尾声" class="headerlink" title="复试尾声"></a>复试尾声</h3><p>最后也是有经典的反问过程, 不过这次总结了一面的经验, 提前想好了要问些啥, 倒是得到了一些自己想要了解的内容. 比如开发语言和用的技术, 项目管理制度啥的. 提前准备一下就能趁着这个机会向面试官了解一下自己意向工作的地方如何.</p>
+<h2 id="HR-面试"><a href="#HR-面试" class="headerlink" title="HR 面试"></a>HR 面试</h2><p>大概隔了一周时间, 终于收到三面邀请, 差点以为要挂了<del>二面太拉了</del>.</p>
+<p>这一面是非技术面, 上来自我介绍一下, 然后主要是人事和你聊聊天, 问问你的个人情况, 现在在做的内容, 看看你对工作的态度, 面对问题的解决思路, 确认一下你的个人信息和工作意向, 比较轻松的氛围, 注意一下言谈举止就好.</p>
+<p>时间也不长, 不到半小时就结束了, 这一面基本就是走走流程, 不出意外面完等后续就好.</p>
+<p><del>个人认为, 只要不和面试官打起来这一面都不至于挂.</del></p>
+<h2 id="后记"><a href="#后记" class="headerlink" title="后记"></a>后记</h2><p>三面之后大概一周就能收到人事发来的 Offer 了, 需要在系统或者邮件里确认接受即可, 具体的入职事项可以和跟自己对接的 HR 进行沟通了解.</p>
+<p>总结一下整个面试的话, 确实是投的早加运气好吧, 感觉有这么一些比较令面试官满意的地方:</p>
+<ul>
+<li>一面两道手撕很顺畅<del>甚至面试官说我写挺快的?</del></li>
+<li>然后简历里有一个面试官刚好比较感兴趣的项目. 感觉这个是最重要的, 有一个对口的项目真的很加分.</li>
+</ul>
+<p>当然由于准备不充分, 也存在很多问题, 包括但不限于:</p>
+<ul>
+<li>八股完全没看, 全凭记忆回答.</li>
+<li>也没好好复习自己的项目内容, 问的时候很多东西自己也记不起来当时咋写的了.</li>
+<li>场景题也答的一塌糊涂, 刚开始一点思路都无, 也是自己平常这方面接触太少.</li>
+<li>没准备一个良好的自我介绍, 老是等着面试官被动提问.</li>
+<li>等等等等...</li>
+</ul>
+<p>通过面试才能知道自己有很多需要提升的地方, 应该朝着哪些方面提升自己, 也只有不断面试才能消除自己对面试的紧张感, 让自己能够在面试中充分的展现自己最好的状态.</p>
+<p>最后, 祝各位同学都能顺利通过面试, 收到自己心仪的 Offer~</p>
+<p><img data-src="/static/image/tencent-intership-interview/sign_img.png" alt="tencent_offer"></p>
+]]></content>
+      <categories>
+        <category>经验分享</category>
+      </categories>
+      <tags>
+        <tag>腾讯</tag>
+        <tag>面经</tag>
+        <tag>实习</tag>
+        <tag>测试开发</tag>
+        <tag>IEG</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>Github SSH 连接设置代理</title>
     <url>//posts/2025/11/01/githubssh-proxy/</url>
     <content><![CDATA[<p>解决 Github SSH 连接过慢的问题, 给 SSH 连接也挂上代理.</p>
@@ -1552,6 +1650,73 @@
       </tags>
   </entry>
   <entry>
+    <title>SM9 算法中的塔式扩张公式推导</title>
+    <url>//posts/2023/12/04/sm9fpex/</url>
+    <content><![CDATA[<p>本篇记录一下在实现 SM9 算法时塔式扩张部分的公式推导与代码实现. 由于没有系统学习过相关数学理论, 因此只是根据有限的认识完成了推导, 可能存在不严谨之处.</p>
+<span id="more"></span>
+
+<h2 id="SM9-扩域元素的表示"><a href="#SM9-扩域元素的表示" class="headerlink" title="SM9 扩域元素的表示"></a>SM9 扩域元素的表示</h2><p>以下来自 GB/T 38635.1-2020 A.2 部分 &quot;扩域元素的表示&quot; 小节原文内容.</p>
+<p>$F_{q^{12}}$ 的 $1\text{-}2\text{-}4\text{-}12$ 塔式扩张:</p>
+<p>$$<br>\begin{align*}<br>  &amp; F_{q^{2}}[u] = F_{q}[u]/(u^2 - \alpha), &amp;&amp; \alpha = -2 \\<br>  &amp; F_{q^{4}}[v] = F_{q^{2}}[v]/(v^2 - \xi), &amp;&amp; \xi = u \\<br>  &amp; F_{q^{12}}[w] = F_{q^{4}}[w]/(w^3 - v), &amp;&amp; v^2 = \xi<br>\end{align*}<br>$$</p>
+<p>其中, 第一次的 2 次扩张约化多项式为: $x^2 - \alpha, \alpha=-2$;</p>
+<p>第二次进行 2 次扩张的约化多项式为: $x^2 - u, u^2 = \alpha, u = \sqrt{-2}$;</p>
+<p>第三次进行 3 次扩张的约化多项式为: $x^3-v, v^2=u, v = \sqrt{\sqrt{-2}}$.</p>
+<p>$u$ 属于 $F_{q^{2}}$, 表示为 $(1, 0)$.</p>
+<p>$v$ 属于 $F_{q^{4}}$, 表示为 $(0, 1, 0, 0)$, 也可以用 $F_{q^{2}}$ 元素表示为 $((0, 1), (0, 0))$.</p>
+<h2 id="公式推导"><a href="#公式推导" class="headerlink" title="公式推导"></a>公式推导</h2><p>加法和减法就是类似于向量运算, 每个位置进行加减并模 $p$ 即可, 因此只需要推导乘法和模逆运算.</p>
+<h3 id="2-次扩域"><a href="#2-次扩域" class="headerlink" title="2 次扩域"></a>2 次扩域</h3><p>设 $X = (x_1, x_0), Y = (y_1, y_0), Z = (z_1, z_0)$, 且 $Z = X \cdot Y$, 约化多项式为: $u^2 - \alpha, \alpha=-2$.</p>
+<p>则 $Z$ 可以表示为:</p>
+<p>$$<br>\begin{align*}<br>  (z_1, z_0) &amp;= (x_1, x_0) \cdot (y_1, y_0) \\<br>  ~ &amp;= (x_1u + x_0)(y_1u + y_0) \\<br>  ~ &amp;= x_1y_1u^2 + (x_1y_0 + x_0y_1)u + x_0y_0 \\<br>  ~ &amp;= (x_1y_0 + x_0y_1)u + (\alpha x_1y_1 + x_0y_0) \\<br>  ~ &amp;= (x_1y_0 + x_0y_1, \alpha x_1y_1 + x_0y_0)<br>\end{align*}<br>$$</p>
+<p>所以:</p>
+<p>$$<br>\left\{<br>\begin{align*}<br>  z_1 &amp;= x_1y_0 + x_0y_1 \\<br>  z_0 &amp;= \alpha x_1y_1 + x_0y_0<br>\end{align*}<br>\right.<br>$$</p>
+<p>然后设 $Y = X^{-1}$, 也就是求 $X$ 的模逆:</p>
+<p>$$<br>(0, 1) = (x_1, x_0) \cdot (y_1, y_0)<br>$$</p>
+<p>即解二元一次方程组:</p>
+<p>$$<br>\left\{<br>\begin{align*}<br>  0 &amp;= x_1y_0 + x_0y_1 \\<br>  1 &amp;= \alpha x_1y_1 + x_0y_0<br>\end{align*}<br>\right.<br>$$</p>
+<p>解得:</p>
+<p>$$<br>\left\{<br>\begin{align*}<br>  y_1 &amp;= \frac{x_1}{\alpha x_1^2 - x_0^2} \\<br>  y_0 &amp;= \frac{-x_0}{\alpha x_1^2 - x_0^2}<br>\end{align*}<br>\right.<br>$$</p>
+<p>上述公式将 $F_{q^{2}}$ 中的运算全部变成 $F_{q}$ 中的运算, 所有元素计算后均需要模 $p$.</p>
+<h3 id="4-次扩域"><a href="#4-次扩域" class="headerlink" title="4 次扩域"></a>4 次扩域</h3><p>设 $X = (X_1, X_0), Y = (Y_1, Y_0), Z = (Z_1, Z_0)$, 且 $Z = X \cdot Y$, 约化多项式为: $v^2 - u, u^2 = \alpha, u = \sqrt{-2}$.</p>
+<p>其中 $X = (X_1, X_0) = (x_3, x_2, x_1, x_0)$ 是 $F_{q^{4}}$ 上的元素, $X_1, X_0$ 都是 $F_{q^{2}}$ 上的元素, $Y$ 和 $Z$ 同理.</p>
+<p>仿照第一次 2 次扩张的过程, 则 $Z$ 可以表示为:</p>
+<p>$$<br>\left\{<br>\begin{align*}<br>  Z_1 &amp;= X_1Y_0 + X_0Y_1 \\<br>  Z_0 &amp;= u X_1Y_1 + X_0Y_0<br>\end{align*}<br>\right.<br>$$</p>
+<p>其中 $u X_1Y_1 = (1, 0) \cdot X_1 \cdot Y_1$, 可以直接使用上一节中 $F_{q^{2}}$ 上的运算完成.</p>
+<p>同理可得模逆运算为:</p>
+<p>$$<br>\left\{<br>\begin{align*}<br>  Y_1 &amp;= \frac{X_1}{u X_1^2 - X_0^2} \\<br>  Y_0 &amp;= \frac{-X_0}{u X_1^2 - X_0^2}<br>\end{align*}<br>\right.<br>$$</p>
+<p>其中 $u X_1^2 = (1, 0) \cdot X_1 \cdot X_1$.</p>
+<h3 id="12-次扩域"><a href="#12-次扩域" class="headerlink" title="12 次扩域"></a>12 次扩域</h3><p>设 $X = (X_2, X_1, X_0), Y = (Y_2, Y_1, Y_0), Z = (Z_2, Z_1, Z_0)$, 且 $Z = X \cdot Y$, 约化多项式为: $w^3-v, v^2=u, v = \sqrt{\sqrt{-2}}$.</p>
+<p>其中 $X = (X_2, X_1, X_0) = (x_{11}, x_{10}, \ldots, x_0)$ 是 $F_{q^{12}}$ 上的元素, $X_2, X_1, X_0$ 都是 $F_{q^{4}}$ 上的元素, $Y$ 和 $Z$ 同理.</p>
+<p>则 $Z$ 可以表示为:</p>
+<p>$$<br>\begin{align*}<br>  (Z_2, Z_1, Z_0) &amp;= (X_2, X_1, X_0) \cdot (Y_2, Y_1, Y_0) \\<br>  ~ &amp;= (X_2 w^2 + X_1w + X_0)(Y_2 w^2 + Y_1w + Y_0) \\<br>  ~ &amp;= X_2Y_2w^4 + (X_2Y_1 + X_1Y_2)w^3 + (X_2Y_0 + X_1Y_1 + X_0Y_2)w^2 + (X_1Y_0 + X_0Y_1)w + X_0Y_0 \\<br>  ~ &amp;= (X_2Y_0 + X_1Y_1 + X_0Y_2)w^2 + (vX_2Y_2 + X_1Y_0 + X_0Y_1)w + (vX_2Y_1 + vX_1Y_2 + X_0Y_0) \\<br>  ~ &amp;= (X_2Y_0 + X_1Y_1 + X_0Y_2, vX_2Y_2 + X_1Y_0 + X_0Y_1, v(X_2Y_1 + X_1Y_2) + X_0Y_0)<br>\end{align*}<br>$$</p>
+<p>所以:</p>
+<p>$$<br>\left\{<br>\begin{align*}<br>  Z_2 &amp;= X_2Y_0 + X_1Y_1 + X_0Y_2 \\<br>  Z_1 &amp;= vX_2Y_2 + X_1Y_0 + X_0Y_1 \\<br>  Z_0 &amp;= v(X_2Y_1 + X_1Y_2) + X_0Y_0<br>\end{align*}<br>\right.<br>$$</p>
+<p>其中 $v = ((0, 1), (0, 0)) = (0, 1, 0, 0)$, 可以用 $F_{q^{4}}$ 完成计算.</p>
+<p>设 $Y = X^{-1}$, 求 $X$ 的模逆:</p>
+<p>$$<br>(\mathbf{0}_{F_{q^4}}, \mathbf{0}_{F_{q^4}}, \mathbf{1}_{F_{q^4}}) = (X_2, X_1, X_0) \cdot (Y_2, Y_1, Y_0)<br>$$</p>
+<p>即解三元一次方程组:</p>
+<p>$$<br>\left\{<br>\begin{align*}<br>  \mathbf{0}_{F_{q^4}} &amp;= X_2Y_0 + X_1Y_1 + X_0Y_2 \\<br>  \mathbf{0}_{F_{q^4}} &amp;= vX_2Y_2 + X_1Y_0 + X_0Y_1 \\<br>  \mathbf{1}_{F_{q^4}} &amp;= v(X_2Y_1 + X_1Y_2) + X_0Y_0<br>\end{align*}<br>\right.<br>$$</p>
+<p>解得:</p>
+<p>$$<br>\left\{<br>\begin{align*}<br>  Y_2 &amp;= \frac{X_1^2 - X_2X_0}{\mathbf{det}_{F_{q^4}}} \\<br>  Y_1 &amp;= \frac{vX_2^2 - X_1X_0}{\mathbf{det}_{F_{q^4}}} \\<br>  Y_0 &amp;= \frac{X_0^2 - vX_2X_1}{\mathbf{det}_{F_{q^4}}}<br>\end{align*}<br>\right.<br>$$</p>
+<p>其中 $\mathbf{det}_{F_{q^4}} = v^2X_2^3 + vX_1^3 + X_0^3 - 3 \cdot (vX_2X_1X_0)$, 符号 $\cdot$ 表示 $F_{q^4}$ 上的标量乘法运算.</p>
+<h2 id="代码实现"><a href="#代码实现" class="headerlink" title="代码实现"></a>代码实现</h2><p>用 python 简单实现一下上述涉及的所有运算.</p>
+<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">from</span> typing <span class="keyword">import</span> <span class="type">Tuple</span></span><br><span class="line"></span><br><span class="line">Fp2Ele = <span class="type">Tuple</span>[<span class="built_in">int</span>, <span class="built_in">int</span>]</span><br><span class="line">Fp4Ele = <span class="type">Tuple</span>[<span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>]</span><br><span class="line">Fp12Ele = <span class="type">Tuple</span>[<span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>]</span><br><span class="line">FpExEle = <span class="type">Tuple</span>[<span class="built_in">int</span>, ...]</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">PrimeFiledEx</span>(<span class="title class_ inherited__">PrimeField</span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;Fp2, Fp4, Fp12 operations.&quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, p: <span class="built_in">int</span></span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">        self.p = p</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">inv</span>(<span class="params">self, x: <span class="built_in">int</span></span>):</span><br><span class="line">        <span class="keyword">return</span> inverse(x, self.p)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">addex</span>(<span class="params">self, X: FpExEle, Y: FpExEle</span>) -&gt; FpExEle:</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">tuple</span>((i1 + i2) % self.p <span class="keyword">for</span> i1, i2 <span class="keyword">in</span> <span class="built_in">zip</span>(X, Y))</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">subex</span>(<span class="params">self, X: FpExEle, Y: FpExEle</span>) -&gt; FpExEle:</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">tuple</span>((i1 - i2) % self.p <span class="keyword">for</span> i1, i2 <span class="keyword">in</span> <span class="built_in">zip</span>(X, Y))</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">negex</span>(<span class="params">self, X: FpExEle</span>) -&gt; FpExEle:</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">tuple</span>(self.p - i <span class="keyword">for</span> i <span class="keyword">in</span> X)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">smulex</span>(<span class="params">self, k: <span class="built_in">int</span>, X: FpExEle</span>) -&gt; FpExEle:</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">tuple</span>((k * i) % self.p <span class="keyword">for</span> i <span class="keyword">in</span> X)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">mul2</span>(<span class="params">self, X: Fp2Ele, Y: Fp2Ele</span>) -&gt; Fp2Ele:</span><br><span class="line">        x1, x0 = X</span><br><span class="line">        y1, y0 = Y</span><br><span class="line">        x1y1 = x1 * y1</span><br><span class="line">        x0y0 = x0 * y0</span><br><span class="line">        z1 = ((x1 + x0) * (y1 + y0) - x1y1 - x0y0) % self.p</span><br><span class="line">        z0 = (x0y0 - <span class="number">2</span> * x1y1) % self.p</span><br><span class="line">        <span class="keyword">return</span> z1, z0</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">inv2</span>(<span class="params">self, X: Fp2Ele</span>) -&gt; Fp2Ele:</span><br><span class="line">        x1, x0 = X</span><br><span class="line">        invdet = self.inv(<span class="number">2</span> * x1 * x1 + x0 * x0)</span><br><span class="line">        y1 = (-x1 * invdet) % self.p</span><br><span class="line">        y0 = (x0 * invdet) % self.p</span><br><span class="line">        <span class="keyword">return</span> y1, y0</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">mul4</span>(<span class="params">self, X: Fp4Ele, Y: Fp4Ele</span>) -&gt; Fp4Ele:</span><br><span class="line">        a, m = self.addex, self.mul2</span><br><span class="line">        X1, X0 = X[:<span class="number">2</span>], X[<span class="number">2</span>:]</span><br><span class="line">        Y1, Y0 = Y[:<span class="number">2</span>], Y[<span class="number">2</span>:]</span><br><span class="line">        U = (<span class="number">1</span>, <span class="number">0</span>)</span><br><span class="line"></span><br><span class="line">        X1mY1 = m(X1, Y1)</span><br><span class="line">        X0mY0 = m(X0, Y0)</span><br><span class="line"></span><br><span class="line">        X1aX0_m_Y1aY0 = m(a(X1, X0), a(Y1, Y0))</span><br><span class="line">        Z1 = <span class="built_in">tuple</span>((i1 - i2 - i3) % self.p <span class="keyword">for</span> i1, i2, i3 <span class="keyword">in</span> <span class="built_in">zip</span>(X1aX0_m_Y1aY0, X1mY1, X0mY0))</span><br><span class="line">        Z0 = a(m(U, X1mY1), X0mY0)</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> Z1 + Z0</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">inv4</span>(<span class="params">self, X: Fp4Ele</span>) -&gt; Fp4Ele:</span><br><span class="line">        m, n, s = self.mul2, self.negex, self.subex</span><br><span class="line">        X1, X0 = X[:<span class="number">2</span>], X[<span class="number">2</span>:]</span><br><span class="line">        U = (<span class="number">1</span>, <span class="number">0</span>)</span><br><span class="line"></span><br><span class="line">        UmX1mX1_s_X0mX0 = s(m(U, m(X1, X1)), m(X0, X0))</span><br><span class="line">        invdet = self.inv2(UmX1mX1_s_X0mX0)</span><br><span class="line"></span><br><span class="line">        Y1 = m(X1, invdet)</span><br><span class="line">        Y0 = m(n(X0), invdet)</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> Y1 + Y0</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">mul12</span>(<span class="params">self, X: Fp12Ele, Y: Fp12Ele</span>) -&gt; Fp12Ele:</span><br><span class="line">        a, m = self.addex, self.mul4</span><br><span class="line">        X2, X1, X0 = X[:<span class="number">4</span>], X[<span class="number">4</span>:<span class="number">8</span>], X[<span class="number">8</span>:]</span><br><span class="line">        Y2, Y1, Y0 = Y[:<span class="number">4</span>], Y[<span class="number">4</span>:<span class="number">8</span>], Y[<span class="number">8</span>:]</span><br><span class="line">        V = (<span class="number">0</span>, <span class="number">1</span>, <span class="number">0</span>, <span class="number">0</span>)</span><br><span class="line"></span><br><span class="line">        X2mY2, X1mY1, X0mY0 = m(X2, Y2), m(X1, Y1), m(X0, Y0)</span><br><span class="line">        X2aX1, X2aX0, X1aX0 = a(X2, X1), a(X2, X0), a(X1, X0)</span><br><span class="line">        Y2aY1, Y2aY0, Y1aY0 = a(Y2, Y1), a(Y2, Y0), a(Y1, Y0)</span><br><span class="line"></span><br><span class="line">        X2aX1_m_Y2aY1 = m(X2aX1, Y2aY1)</span><br><span class="line">        X2aX0_m_Y2aY0 = m(X2aX0, Y2aY0)</span><br><span class="line">        X1aX0_m_Y1aY0 = m(X1aX0, Y1aY0)</span><br><span class="line"></span><br><span class="line">        VmX2mY2 = m(V, X2mY2)</span><br><span class="line">        X2mY1_a_X1Y2 = <span class="built_in">tuple</span>((i1 - i2 - i3) % self.p <span class="keyword">for</span> i1, i2, i3 <span class="keyword">in</span> <span class="built_in">zip</span>(X2aX1_m_Y2aY1, X2mY2, X1mY1))</span><br><span class="line"></span><br><span class="line">        Z2 = <span class="built_in">tuple</span>((i1 - i2 - i3 + i4) % self.p <span class="keyword">for</span> i1, i2, i3, i4 <span class="keyword">in</span> <span class="built_in">zip</span>(X2aX0_m_Y2aY0, X2mY2, X0mY0, X1mY1))</span><br><span class="line">        Z1 = <span class="built_in">tuple</span>((i1 + i2 - i3 - i4) % self.p <span class="keyword">for</span> i1, i2, i3, i4 <span class="keyword">in</span> <span class="built_in">zip</span>(VmX2mY2, X1aX0_m_Y1aY0, X1mY1, X0mY0))</span><br><span class="line">        Z0 = a(m(V, X2mY1_a_X1Y2), X0mY0)</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> Z2 + Z1 + Z0</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">inv12</span>(<span class="params">self, X: Fp12Ele</span>) -&gt; Fp12Ele:</span><br><span class="line">        m, s = self.mul4, self.subex</span><br><span class="line">        X2, X1, X0 = X[:<span class="number">4</span>], X[<span class="number">4</span>:<span class="number">8</span>], X[<span class="number">8</span>:]</span><br><span class="line">        V = (<span class="number">0</span>, <span class="number">1</span>, <span class="number">0</span>, <span class="number">0</span>)</span><br><span class="line"></span><br><span class="line">        VmX2 = m(V, X2)</span><br><span class="line">        VmX1 = m(V, X1)</span><br><span class="line"></span><br><span class="line">        X1mX1_s_X2mX0 = s(m(X1, X1), m(X2, X0))</span><br><span class="line">        VmX2mX2_s_X1X0 = s(m(VmX2, X2), m(X1, X0))</span><br><span class="line">        X0mX0_s_VmX2mX1 = s(m(X0, X0), m(VmX2, X1))</span><br><span class="line"></span><br><span class="line">        det = <span class="built_in">tuple</span>((i1 + i2 + i3) % self.p <span class="keyword">for</span> i1, i2, i3 <span class="keyword">in</span> <span class="built_in">zip</span>(m(VmX2, VmX2mX2_s_X1X0), m(VmX1, X1mX1_s_X2mX0), m(X0, X0mX0_s_VmX2mX1)))</span><br><span class="line">        invdet = self.inv4(det)</span><br><span class="line"></span><br><span class="line">        Y2 = m(X1mX1_s_X2mX0, invdet)</span><br><span class="line">        Y1 = m(VmX2mX2_s_X1X0, invdet)</span><br><span class="line">        Y0 = m(X0mX0_s_VmX2mX1, invdet)</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> Y2 + Y1 + Y0</span><br></pre></td></tr></table></figure>
+
+<h2 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h2><ol>
+<li><span class="exturl" data-url="aHR0cHM6Ly9vcGVuc3RkLnNhbXIuZ292LmNuL2J6Z2svZ2IvbmV3R2JJbmZvP2hjbm89QjdBMEQ3REZGNDExQ0QwQUFFNzYxMzVBREU5MTg4NkE=">信息安全技术 SM9标识密码算法 第1部分：总则<i class="fa fa-external-link-alt"></i></span></li>
+<li><span class="exturl" data-url="aHR0cHM6Ly93d3cuY25ibG9ncy5jb20vaGVzaHVjaGFvL3AvODE5NjMwNy5odG1s">伽罗瓦域(有限域)GFq^12上元素的1→2→4→12塔式扩张(1)------第一次扩张<i class="fa fa-external-link-alt"></i></span></li>
+<li><span class="exturl" data-url="aHR0cHM6Ly93d3cuY25ibG9ncy5jb20vaGVzaHVjaGFvL3AvODE5ODQ5NC5odG1s">伽罗瓦域(有限域)GFq^12上元素的1→2→4→12塔式扩张(2)------第二次扩张<i class="fa fa-external-link-alt"></i></span></li>
+</ol>
+]]></content>
+      <categories>
+        <category>杂学</category>
+      </categories>
+      <tags>
+        <tag>SM9</tag>
+        <tag>塔式扩张</tag>
+        <tag>扩域运算</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>ECC 算法原理简介与实现</title>
     <url>//posts/2022/12/07/simple-ecc/</url>
     <content><![CDATA[<p>本文记于某次密码作业课余, 提供对 ECC 算法的简要介绍与简单实现, 文末附有代码.</p>
@@ -1639,73 +1804,6 @@
       <tags>
         <tag>公钥算法</tag>
         <tag>椭圆曲线密码</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>SM9 算法中的塔式扩张公式推导</title>
-    <url>//posts/2023/12/04/sm9fpex/</url>
-    <content><![CDATA[<p>本篇记录一下在实现 SM9 算法时塔式扩张部分的公式推导与代码实现. 由于没有系统学习过相关数学理论, 因此只是根据有限的认识完成了推导, 可能存在不严谨之处.</p>
-<span id="more"></span>
-
-<h2 id="SM9-扩域元素的表示"><a href="#SM9-扩域元素的表示" class="headerlink" title="SM9 扩域元素的表示"></a>SM9 扩域元素的表示</h2><p>以下来自 GB/T 38635.1-2020 A.2 部分 &quot;扩域元素的表示&quot; 小节原文内容.</p>
-<p>$F_{q^{12}}$ 的 $1\text{-}2\text{-}4\text{-}12$ 塔式扩张:</p>
-<p>$$<br>\begin{align*}<br>  &amp; F_{q^{2}}[u] = F_{q}[u]/(u^2 - \alpha), &amp;&amp; \alpha = -2 \\<br>  &amp; F_{q^{4}}[v] = F_{q^{2}}[v]/(v^2 - \xi), &amp;&amp; \xi = u \\<br>  &amp; F_{q^{12}}[w] = F_{q^{4}}[w]/(w^3 - v), &amp;&amp; v^2 = \xi<br>\end{align*}<br>$$</p>
-<p>其中, 第一次的 2 次扩张约化多项式为: $x^2 - \alpha, \alpha=-2$;</p>
-<p>第二次进行 2 次扩张的约化多项式为: $x^2 - u, u^2 = \alpha, u = \sqrt{-2}$;</p>
-<p>第三次进行 3 次扩张的约化多项式为: $x^3-v, v^2=u, v = \sqrt{\sqrt{-2}}$.</p>
-<p>$u$ 属于 $F_{q^{2}}$, 表示为 $(1, 0)$.</p>
-<p>$v$ 属于 $F_{q^{4}}$, 表示为 $(0, 1, 0, 0)$, 也可以用 $F_{q^{2}}$ 元素表示为 $((0, 1), (0, 0))$.</p>
-<h2 id="公式推导"><a href="#公式推导" class="headerlink" title="公式推导"></a>公式推导</h2><p>加法和减法就是类似于向量运算, 每个位置进行加减并模 $p$ 即可, 因此只需要推导乘法和模逆运算.</p>
-<h3 id="2-次扩域"><a href="#2-次扩域" class="headerlink" title="2 次扩域"></a>2 次扩域</h3><p>设 $X = (x_1, x_0), Y = (y_1, y_0), Z = (z_1, z_0)$, 且 $Z = X \cdot Y$, 约化多项式为: $u^2 - \alpha, \alpha=-2$.</p>
-<p>则 $Z$ 可以表示为:</p>
-<p>$$<br>\begin{align*}<br>  (z_1, z_0) &amp;= (x_1, x_0) \cdot (y_1, y_0) \\<br>  ~ &amp;= (x_1u + x_0)(y_1u + y_0) \\<br>  ~ &amp;= x_1y_1u^2 + (x_1y_0 + x_0y_1)u + x_0y_0 \\<br>  ~ &amp;= (x_1y_0 + x_0y_1)u + (\alpha x_1y_1 + x_0y_0) \\<br>  ~ &amp;= (x_1y_0 + x_0y_1, \alpha x_1y_1 + x_0y_0)<br>\end{align*}<br>$$</p>
-<p>所以:</p>
-<p>$$<br>\left\{<br>\begin{align*}<br>  z_1 &amp;= x_1y_0 + x_0y_1 \\<br>  z_0 &amp;= \alpha x_1y_1 + x_0y_0<br>\end{align*}<br>\right.<br>$$</p>
-<p>然后设 $Y = X^{-1}$, 也就是求 $X$ 的模逆:</p>
-<p>$$<br>(0, 1) = (x_1, x_0) \cdot (y_1, y_0)<br>$$</p>
-<p>即解二元一次方程组:</p>
-<p>$$<br>\left\{<br>\begin{align*}<br>  0 &amp;= x_1y_0 + x_0y_1 \\<br>  1 &amp;= \alpha x_1y_1 + x_0y_0<br>\end{align*}<br>\right.<br>$$</p>
-<p>解得:</p>
-<p>$$<br>\left\{<br>\begin{align*}<br>  y_1 &amp;= \frac{x_1}{\alpha x_1^2 - x_0^2} \\<br>  y_0 &amp;= \frac{-x_0}{\alpha x_1^2 - x_0^2}<br>\end{align*}<br>\right.<br>$$</p>
-<p>上述公式将 $F_{q^{2}}$ 中的运算全部变成 $F_{q}$ 中的运算, 所有元素计算后均需要模 $p$.</p>
-<h3 id="4-次扩域"><a href="#4-次扩域" class="headerlink" title="4 次扩域"></a>4 次扩域</h3><p>设 $X = (X_1, X_0), Y = (Y_1, Y_0), Z = (Z_1, Z_0)$, 且 $Z = X \cdot Y$, 约化多项式为: $v^2 - u, u^2 = \alpha, u = \sqrt{-2}$.</p>
-<p>其中 $X = (X_1, X_0) = (x_3, x_2, x_1, x_0)$ 是 $F_{q^{4}}$ 上的元素, $X_1, X_0$ 都是 $F_{q^{2}}$ 上的元素, $Y$ 和 $Z$ 同理.</p>
-<p>仿照第一次 2 次扩张的过程, 则 $Z$ 可以表示为:</p>
-<p>$$<br>\left\{<br>\begin{align*}<br>  Z_1 &amp;= X_1Y_0 + X_0Y_1 \\<br>  Z_0 &amp;= u X_1Y_1 + X_0Y_0<br>\end{align*}<br>\right.<br>$$</p>
-<p>其中 $u X_1Y_1 = (1, 0) \cdot X_1 \cdot Y_1$, 可以直接使用上一节中 $F_{q^{2}}$ 上的运算完成.</p>
-<p>同理可得模逆运算为:</p>
-<p>$$<br>\left\{<br>\begin{align*}<br>  Y_1 &amp;= \frac{X_1}{u X_1^2 - X_0^2} \\<br>  Y_0 &amp;= \frac{-X_0}{u X_1^2 - X_0^2}<br>\end{align*}<br>\right.<br>$$</p>
-<p>其中 $u X_1^2 = (1, 0) \cdot X_1 \cdot X_1$.</p>
-<h3 id="12-次扩域"><a href="#12-次扩域" class="headerlink" title="12 次扩域"></a>12 次扩域</h3><p>设 $X = (X_2, X_1, X_0), Y = (Y_2, Y_1, Y_0), Z = (Z_2, Z_1, Z_0)$, 且 $Z = X \cdot Y$, 约化多项式为: $w^3-v, v^2=u, v = \sqrt{\sqrt{-2}}$.</p>
-<p>其中 $X = (X_2, X_1, X_0) = (x_{11}, x_{10}, \ldots, x_0)$ 是 $F_{q^{12}}$ 上的元素, $X_2, X_1, X_0$ 都是 $F_{q^{4}}$ 上的元素, $Y$ 和 $Z$ 同理.</p>
-<p>则 $Z$ 可以表示为:</p>
-<p>$$<br>\begin{align*}<br>  (Z_2, Z_1, Z_0) &amp;= (X_2, X_1, X_0) \cdot (Y_2, Y_1, Y_0) \\<br>  ~ &amp;= (X_2 w^2 + X_1w + X_0)(Y_2 w^2 + Y_1w + Y_0) \\<br>  ~ &amp;= X_2Y_2w^4 + (X_2Y_1 + X_1Y_2)w^3 + (X_2Y_0 + X_1Y_1 + X_0Y_2)w^2 + (X_1Y_0 + X_0Y_1)w + X_0Y_0 \\<br>  ~ &amp;= (X_2Y_0 + X_1Y_1 + X_0Y_2)w^2 + (vX_2Y_2 + X_1Y_0 + X_0Y_1)w + (vX_2Y_1 + vX_1Y_2 + X_0Y_0) \\<br>  ~ &amp;= (X_2Y_0 + X_1Y_1 + X_0Y_2, vX_2Y_2 + X_1Y_0 + X_0Y_1, v(X_2Y_1 + X_1Y_2) + X_0Y_0)<br>\end{align*}<br>$$</p>
-<p>所以:</p>
-<p>$$<br>\left\{<br>\begin{align*}<br>  Z_2 &amp;= X_2Y_0 + X_1Y_1 + X_0Y_2 \\<br>  Z_1 &amp;= vX_2Y_2 + X_1Y_0 + X_0Y_1 \\<br>  Z_0 &amp;= v(X_2Y_1 + X_1Y_2) + X_0Y_0<br>\end{align*}<br>\right.<br>$$</p>
-<p>其中 $v = ((0, 1), (0, 0)) = (0, 1, 0, 0)$, 可以用 $F_{q^{4}}$ 完成计算.</p>
-<p>设 $Y = X^{-1}$, 求 $X$ 的模逆:</p>
-<p>$$<br>(\mathbf{0}_{F_{q^4}}, \mathbf{0}_{F_{q^4}}, \mathbf{1}_{F_{q^4}}) = (X_2, X_1, X_0) \cdot (Y_2, Y_1, Y_0)<br>$$</p>
-<p>即解三元一次方程组:</p>
-<p>$$<br>\left\{<br>\begin{align*}<br>  \mathbf{0}_{F_{q^4}} &amp;= X_2Y_0 + X_1Y_1 + X_0Y_2 \\<br>  \mathbf{0}_{F_{q^4}} &amp;= vX_2Y_2 + X_1Y_0 + X_0Y_1 \\<br>  \mathbf{1}_{F_{q^4}} &amp;= v(X_2Y_1 + X_1Y_2) + X_0Y_0<br>\end{align*}<br>\right.<br>$$</p>
-<p>解得:</p>
-<p>$$<br>\left\{<br>\begin{align*}<br>  Y_2 &amp;= \frac{X_1^2 - X_2X_0}{\mathbf{det}_{F_{q^4}}} \\<br>  Y_1 &amp;= \frac{vX_2^2 - X_1X_0}{\mathbf{det}_{F_{q^4}}} \\<br>  Y_0 &amp;= \frac{X_0^2 - vX_2X_1}{\mathbf{det}_{F_{q^4}}}<br>\end{align*}<br>\right.<br>$$</p>
-<p>其中 $\mathbf{det}_{F_{q^4}} = v^2X_2^3 + vX_1^3 + X_0^3 - 3 \cdot (vX_2X_1X_0)$, 符号 $\cdot$ 表示 $F_{q^4}$ 上的标量乘法运算.</p>
-<h2 id="代码实现"><a href="#代码实现" class="headerlink" title="代码实现"></a>代码实现</h2><p>用 python 简单实现一下上述涉及的所有运算.</p>
-<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">from</span> typing <span class="keyword">import</span> <span class="type">Tuple</span></span><br><span class="line"></span><br><span class="line">Fp2Ele = <span class="type">Tuple</span>[<span class="built_in">int</span>, <span class="built_in">int</span>]</span><br><span class="line">Fp4Ele = <span class="type">Tuple</span>[<span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>]</span><br><span class="line">Fp12Ele = <span class="type">Tuple</span>[<span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>]</span><br><span class="line">FpExEle = <span class="type">Tuple</span>[<span class="built_in">int</span>, ...]</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">PrimeFiledEx</span>(<span class="title class_ inherited__">PrimeField</span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;Fp2, Fp4, Fp12 operations.&quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, p: <span class="built_in">int</span></span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">        self.p = p</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">inv</span>(<span class="params">self, x: <span class="built_in">int</span></span>):</span><br><span class="line">        <span class="keyword">return</span> inverse(x, self.p)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">addex</span>(<span class="params">self, X: FpExEle, Y: FpExEle</span>) -&gt; FpExEle:</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">tuple</span>((i1 + i2) % self.p <span class="keyword">for</span> i1, i2 <span class="keyword">in</span> <span class="built_in">zip</span>(X, Y))</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">subex</span>(<span class="params">self, X: FpExEle, Y: FpExEle</span>) -&gt; FpExEle:</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">tuple</span>((i1 - i2) % self.p <span class="keyword">for</span> i1, i2 <span class="keyword">in</span> <span class="built_in">zip</span>(X, Y))</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">negex</span>(<span class="params">self, X: FpExEle</span>) -&gt; FpExEle:</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">tuple</span>(self.p - i <span class="keyword">for</span> i <span class="keyword">in</span> X)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">smulex</span>(<span class="params">self, k: <span class="built_in">int</span>, X: FpExEle</span>) -&gt; FpExEle:</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">tuple</span>((k * i) % self.p <span class="keyword">for</span> i <span class="keyword">in</span> X)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">mul2</span>(<span class="params">self, X: Fp2Ele, Y: Fp2Ele</span>) -&gt; Fp2Ele:</span><br><span class="line">        x1, x0 = X</span><br><span class="line">        y1, y0 = Y</span><br><span class="line">        x1y1 = x1 * y1</span><br><span class="line">        x0y0 = x0 * y0</span><br><span class="line">        z1 = ((x1 + x0) * (y1 + y0) - x1y1 - x0y0) % self.p</span><br><span class="line">        z0 = (x0y0 - <span class="number">2</span> * x1y1) % self.p</span><br><span class="line">        <span class="keyword">return</span> z1, z0</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">inv2</span>(<span class="params">self, X: Fp2Ele</span>) -&gt; Fp2Ele:</span><br><span class="line">        x1, x0 = X</span><br><span class="line">        invdet = self.inv(<span class="number">2</span> * x1 * x1 + x0 * x0)</span><br><span class="line">        y1 = (-x1 * invdet) % self.p</span><br><span class="line">        y0 = (x0 * invdet) % self.p</span><br><span class="line">        <span class="keyword">return</span> y1, y0</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">mul4</span>(<span class="params">self, X: Fp4Ele, Y: Fp4Ele</span>) -&gt; Fp4Ele:</span><br><span class="line">        a, m = self.addex, self.mul2</span><br><span class="line">        X1, X0 = X[:<span class="number">2</span>], X[<span class="number">2</span>:]</span><br><span class="line">        Y1, Y0 = Y[:<span class="number">2</span>], Y[<span class="number">2</span>:]</span><br><span class="line">        U = (<span class="number">1</span>, <span class="number">0</span>)</span><br><span class="line"></span><br><span class="line">        X1mY1 = m(X1, Y1)</span><br><span class="line">        X0mY0 = m(X0, Y0)</span><br><span class="line"></span><br><span class="line">        X1aX0_m_Y1aY0 = m(a(X1, X0), a(Y1, Y0))</span><br><span class="line">        Z1 = <span class="built_in">tuple</span>((i1 - i2 - i3) % self.p <span class="keyword">for</span> i1, i2, i3 <span class="keyword">in</span> <span class="built_in">zip</span>(X1aX0_m_Y1aY0, X1mY1, X0mY0))</span><br><span class="line">        Z0 = a(m(U, X1mY1), X0mY0)</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> Z1 + Z0</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">inv4</span>(<span class="params">self, X: Fp4Ele</span>) -&gt; Fp4Ele:</span><br><span class="line">        m, n, s = self.mul2, self.negex, self.subex</span><br><span class="line">        X1, X0 = X[:<span class="number">2</span>], X[<span class="number">2</span>:]</span><br><span class="line">        U = (<span class="number">1</span>, <span class="number">0</span>)</span><br><span class="line"></span><br><span class="line">        UmX1mX1_s_X0mX0 = s(m(U, m(X1, X1)), m(X0, X0))</span><br><span class="line">        invdet = self.inv2(UmX1mX1_s_X0mX0)</span><br><span class="line"></span><br><span class="line">        Y1 = m(X1, invdet)</span><br><span class="line">        Y0 = m(n(X0), invdet)</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> Y1 + Y0</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">mul12</span>(<span class="params">self, X: Fp12Ele, Y: Fp12Ele</span>) -&gt; Fp12Ele:</span><br><span class="line">        a, m = self.addex, self.mul4</span><br><span class="line">        X2, X1, X0 = X[:<span class="number">4</span>], X[<span class="number">4</span>:<span class="number">8</span>], X[<span class="number">8</span>:]</span><br><span class="line">        Y2, Y1, Y0 = Y[:<span class="number">4</span>], Y[<span class="number">4</span>:<span class="number">8</span>], Y[<span class="number">8</span>:]</span><br><span class="line">        V = (<span class="number">0</span>, <span class="number">1</span>, <span class="number">0</span>, <span class="number">0</span>)</span><br><span class="line"></span><br><span class="line">        X2mY2, X1mY1, X0mY0 = m(X2, Y2), m(X1, Y1), m(X0, Y0)</span><br><span class="line">        X2aX1, X2aX0, X1aX0 = a(X2, X1), a(X2, X0), a(X1, X0)</span><br><span class="line">        Y2aY1, Y2aY0, Y1aY0 = a(Y2, Y1), a(Y2, Y0), a(Y1, Y0)</span><br><span class="line"></span><br><span class="line">        X2aX1_m_Y2aY1 = m(X2aX1, Y2aY1)</span><br><span class="line">        X2aX0_m_Y2aY0 = m(X2aX0, Y2aY0)</span><br><span class="line">        X1aX0_m_Y1aY0 = m(X1aX0, Y1aY0)</span><br><span class="line"></span><br><span class="line">        VmX2mY2 = m(V, X2mY2)</span><br><span class="line">        X2mY1_a_X1Y2 = <span class="built_in">tuple</span>((i1 - i2 - i3) % self.p <span class="keyword">for</span> i1, i2, i3 <span class="keyword">in</span> <span class="built_in">zip</span>(X2aX1_m_Y2aY1, X2mY2, X1mY1))</span><br><span class="line"></span><br><span class="line">        Z2 = <span class="built_in">tuple</span>((i1 - i2 - i3 + i4) % self.p <span class="keyword">for</span> i1, i2, i3, i4 <span class="keyword">in</span> <span class="built_in">zip</span>(X2aX0_m_Y2aY0, X2mY2, X0mY0, X1mY1))</span><br><span class="line">        Z1 = <span class="built_in">tuple</span>((i1 + i2 - i3 - i4) % self.p <span class="keyword">for</span> i1, i2, i3, i4 <span class="keyword">in</span> <span class="built_in">zip</span>(VmX2mY2, X1aX0_m_Y1aY0, X1mY1, X0mY0))</span><br><span class="line">        Z0 = a(m(V, X2mY1_a_X1Y2), X0mY0)</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> Z2 + Z1 + Z0</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">inv12</span>(<span class="params">self, X: Fp12Ele</span>) -&gt; Fp12Ele:</span><br><span class="line">        m, s = self.mul4, self.subex</span><br><span class="line">        X2, X1, X0 = X[:<span class="number">4</span>], X[<span class="number">4</span>:<span class="number">8</span>], X[<span class="number">8</span>:]</span><br><span class="line">        V = (<span class="number">0</span>, <span class="number">1</span>, <span class="number">0</span>, <span class="number">0</span>)</span><br><span class="line"></span><br><span class="line">        VmX2 = m(V, X2)</span><br><span class="line">        VmX1 = m(V, X1)</span><br><span class="line"></span><br><span class="line">        X1mX1_s_X2mX0 = s(m(X1, X1), m(X2, X0))</span><br><span class="line">        VmX2mX2_s_X1X0 = s(m(VmX2, X2), m(X1, X0))</span><br><span class="line">        X0mX0_s_VmX2mX1 = s(m(X0, X0), m(VmX2, X1))</span><br><span class="line"></span><br><span class="line">        det = <span class="built_in">tuple</span>((i1 + i2 + i3) % self.p <span class="keyword">for</span> i1, i2, i3 <span class="keyword">in</span> <span class="built_in">zip</span>(m(VmX2, VmX2mX2_s_X1X0), m(VmX1, X1mX1_s_X2mX0), m(X0, X0mX0_s_VmX2mX1)))</span><br><span class="line">        invdet = self.inv4(det)</span><br><span class="line"></span><br><span class="line">        Y2 = m(X1mX1_s_X2mX0, invdet)</span><br><span class="line">        Y1 = m(VmX2mX2_s_X1X0, invdet)</span><br><span class="line">        Y0 = m(X0mX0_s_VmX2mX1, invdet)</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> Y2 + Y1 + Y0</span><br></pre></td></tr></table></figure>
-
-<h2 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h2><ol>
-<li><span class="exturl" data-url="aHR0cHM6Ly9vcGVuc3RkLnNhbXIuZ292LmNuL2J6Z2svZ2IvbmV3R2JJbmZvP2hjbm89QjdBMEQ3REZGNDExQ0QwQUFFNzYxMzVBREU5MTg4NkE=">信息安全技术 SM9标识密码算法 第1部分：总则<i class="fa fa-external-link-alt"></i></span></li>
-<li><span class="exturl" data-url="aHR0cHM6Ly93d3cuY25ibG9ncy5jb20vaGVzaHVjaGFvL3AvODE5NjMwNy5odG1s">伽罗瓦域(有限域)GFq^12上元素的1→2→4→12塔式扩张(1)------第一次扩张<i class="fa fa-external-link-alt"></i></span></li>
-<li><span class="exturl" data-url="aHR0cHM6Ly93d3cuY25ibG9ncy5jb20vaGVzaHVjaGFvL3AvODE5ODQ5NC5odG1s">伽罗瓦域(有限域)GFq^12上元素的1→2→4→12塔式扩张(2)------第二次扩张<i class="fa fa-external-link-alt"></i></span></li>
-</ol>
-]]></content>
-      <categories>
-        <category>杂学</category>
-      </categories>
-      <tags>
-        <tag>SM9</tag>
-        <tag>塔式扩张</tag>
-        <tag>扩域运算</tag>
       </tags>
   </entry>
   <entry>
@@ -2595,104 +2693,6 @@
       </tags>
   </entry>
   <entry>
-    <title>腾讯测试开发实习面试经验分享</title>
-    <url>//posts/2024/03/19/tencent-intership-interview/</url>
-    <content><![CDATA[<p>腾讯 IEG 25 届测试开发实习生面试经验分享.</p>
-<span id="more"></span>
-
-<h2 id="前言"><a href="#前言" class="headerlink" title="前言"></a>前言</h2><p>寒假前发了一个腾讯的专项实习通知, 时间很早, 2月底就开始投了.</p>
-<p>然而寒假还是摸了一个月的鱼, 不过抱着试一试的心态, 月底还是投了一下测试开发, 毕竟力扣才刚开始刷, 八股一行没看, 心里着实慌得很, 而且还是第一次面试. 虽然在此之前偶尔刷到过一些面经, 但是真的轮到自己的时候, 还是很紧张的.</p>
-<p>投了简历之后, 要先做一个测评, 必须要做了才能进下一个流程.</p>
-<p>测评分三部分:</p>
-<ol>
-<li>第一部分是一大堆选择题加一道简答题, 就是一些职场场景题, 按自己想法慢慢做就行了.</li>
-<li>第二部分和第一部分差不多, 但是只有选择题.</li>
-<li>第三部分是智力题, 和公务员的行测差不多, 说实话我几乎都是蒙的, 但是问题不大.</li>
-</ol>
-<p>三部分可以分开做, 不过确实要一点耐心和时间, 总共做了 30 + 30 + 30 = 90 分钟的时间.</p>
-<p>做完之后就可以等着面试邀请函了, 邮箱和短信都会有通知.</p>
-<p>2 月底做的测评, 3 月初收到的面试邀请函, 中间隔了 5 天左右, 所以还是要稍微等一等.</p>
-<p>下面进正文. 信息发布群里的相关负责人说这一次投递相当于是实习的提前批, 因此可能面试流程看上去比秋招紧凑很多, 总共 3 轮:</p>
-<ol>
-<li>初试 (程序面). 其实就是技术面.</li>
-<li>复试 (初试). 也是技术面.</li>
-<li>HR 面试 (复试). 和 HR 聊天环节.</li>
-</ol>
-<h2 id="初试"><a href="#初试" class="headerlink" title="初试"></a>初试</h2><p>收到邀请函后一天进行一面.</p>
-<h3 id="算法题"><a href="#算法题" class="headerlink" title="算法题"></a>算法题</h3><p>开始面试之后, 面试官简单问了一下平常用什么语言居多, 电脑上是不是装了对应的 IDE, 然后发了两道题说先做一下, 给了 1 个小时的时间.</p>
-<p>题目可以在自己电脑写并且调试, 这一点相当友好, 有熟悉的环境和工具确实写起来压力小很多.</p>
-<p>但是腾讯会议远程面试, 这一面我全程都是共享桌面和开着视频的, 因此大伙也不要有什么侥幸心理, 冷静下来认真写代码就行了.</p>
-<p>题目不难, 就是选的力扣两道中等题, 一道是很经典的动态规划, 虽然之前没写过但是很熟悉解法, 很快就解决了.</p>
-<p>另外一道是一个双指针题, 好消息是, 它在我仅有的刷了的几十道题目里. 不过坏消息是, 当时刷的时候是临时想出来的奇怪方法, 面试的时候已经完全忘记当时咋写的了.<del>好在最后凭借模糊的记忆又临时想出来一个方法, 以至于面试官专门要我讲了一下这题思路.</del></p>
-<p>总共花了大概半个小时吧, 把两道题写完之后, 面试官会自己阅读代码, 并不需要提交然后测试样例或者讲解思路啥的, 主要是看你的代码书写习惯, 以及你算法思路的正确性, 当然你自己肯定得把题面里给的几个简单例子验证一下.<del>测开不测试这合理吗</del>.</p>
-<p>建议大家养成良好的代码风格, 平常多注重代码的可阅读性, 能让人比较容易的看清你的代码思路. 共享屏幕让面试官看着写代码还是有点压力的<del>相当于有人看着你写数学题</del>, 代码写的清楚点就算最后没做出来也能和面试官交流自己的思路, 不至于啥好印象都没有.</p>
-<h3 id="基础知识"><a href="#基础知识" class="headerlink" title="基础知识"></a>基础知识</h3><p>写完代码之后开始问八股了, 总结为: 真叫人摸不着头脑.jpg</p>
-<p>其实问的问题都不难, 真不难, 但是无奈我也是真没准备, 一丁点都没准备的那种.</p>
-<p>上来就是几个操作系统相关的问题, 我最近一次学操作系统还是大二的时候, 咱就是说, 真不记得啥了.</p>
-<p>问了进程怎么管理的, 进程和线程区别, 虚拟内存怎么管理的, 堆和栈的区别, 线程同步的方法.</p>
-<p>我只能凭着记忆勉强答一下, 也就一些基本概念吧.<del>甚至虚拟内存连概念都不记得了.</del></p>
-<p>然后还问了一些其他的, 比如快速排序怎么实现的, 负数是如何表示的, 先进先出和后进先出的区别, 甚至还问了一下知不知道关系数据库的范式是什么.<del>八百年前学的东西了, 我仅存的记忆告诉我似乎是用在表设计的时候减少冗余提高效率的.</del></p>
-<p>不过这一面是技术面, 面试官也是懂的, 也不会对着标准答案死抠定义, 你清楚这个知识点的话, 面试官听了自然明白, 尽量把自己会的内容清楚的表述出来就行, 不会的也就说自己对这方面应用的少, 不是很了解.</p>
-<h3 id="项目经历"><a href="#项目经历" class="headerlink" title="项目经历"></a>项目经历</h3><p>由于我没有实习经历, 所以接下来就直接问简历上的项目.<del>害, 之前看群里说一面可能就是撕几道题, 结果自己完全没看一下项目内容, 都忘得差不多了.</del></p>
-<p>我写了 4 个上去, 2 个个人项目, 2 个团队合作项目.</p>
-<p>面试官首先问觉得这几个项目里难度最高的是哪个, 能否介绍一下项目内容.</p>
-<p>我说了一个个人项目, <a href="/posts/2023/08/30/desktopsprite/">基于 Spine 的碧蓝航线桌宠</a>, 这个是当时自己感兴趣做的, 虽然是基于学习的心态做的自娱自乐程序, 但是确实对我来说挺难的, 因为专业从未接触过计算机图形学相关的内容, 而且也自学了一下原生的 win32 开发, 期间还遇到一些数学问题, 都折腾了挺久的.</p>
-<p>介绍了一下为什么做这个项目, 项目实现了些啥, 觉得最难的地方在哪, 怎么解决的诸如此类的.</p>
-<p>主要还是要熟悉自己的项目, 向面试官充分展示自己的能力水平, 不要让面试官觉得就是照着网上的教程随便做做了事, 要能体现自己在做这个项目途中解决问题的能力, 以及对自己的提升收获.</p>
-<p>不过运气比较好的是, 由于这一面远程面试我一开始是共享屏幕的, 加之这个项目是个桌宠, 很适合展示, 自己电脑上也一直在用, 源码也都还在, 所以就直接给面试官展示项目效果了. 顺带连源码都一起被看了一下, 问了一些具体逻辑的实现方法和类的设计.</p>
-<p>这个项目问完之后还问了其他的项目, 这个看具体情况吧, 认真答就好了.<del>也看自己的吹牛能力.</del></p>
-<h3 id="初试尾声"><a href="#初试尾声" class="headerlink" title="初试尾声"></a>初试尾声</h3><p>最后有一些经典的反问环节, 不过我当时太紧张了, 也没问啥, 反倒是面试官引导我是不是要了解点什么.</p>
-<p>其实事后想想以后可以提前准备一下的, 毕竟你投了简历, 肯定有一些想要了解的基本情况对吧.</p>
-<h2 id="复试"><a href="#复试" class="headerlink" title="复试"></a>复试</h2><p>结果出的很快, 刚面完晚上就收到复试邀请函了, 于是直接约的后一天继续二面.</p>
-<h3 id="自我介绍"><a href="#自我介绍" class="headerlink" title="自我介绍"></a>自我介绍</h3><p>简单介绍一下自己, 学校, 专业, 研究方向, 个人能力, 实习经历, 项目经历 (其实就是把自己简历上的内容过一遍, 只是我没经验, 结果被动的等着面试官问经历了, 没把话题聊开).</p>
-<p>经历简单描述一下就好, 可以等待面试官后续提问, 也可以自己主动介绍详细一点, 突出自己的技术栈.</p>
-<h3 id="自由交流"><a href="#自由交流" class="headerlink" title="自由交流"></a>自由交流</h3><p>如果说一面注重你的表面能力, 比如具体的代码能力, 项目经历, 量化的指标啥的, 那么这一面侧重于你的综合能力.</p>
-<p>从自我介绍开始, 最好的方式是你有所侧重的介绍自己, 然后让面试官能够自然而然的切入到一个你熟悉的话题里, 比如你介绍到某个项目经历时, 可以先发制人说说自己印象很深的点, 采用了什么技术, 掌握了什么技能, 之后面试官就会以此为话题继续深入了解你的能力.<del>别像我一样傻不拉几的.</del></p>
-<p>不同于一面, 这一面问题都比较发散并深入, 其实也更加注重于将来的工作内容, 例如我投的是测试开发, 除了问我项目的技术问题外, 还会着重问我项目的性能优化, 如何减少资源占用, 如何让整个项目结果更好, 而不仅仅是实现功能.</p>
-<p>同时问题也更偏向实际工程应用, 并不只是单纯实现一个算法片段, 而是要对项目的整体结构有清晰的认知, 知道项目的瓶颈在哪, 自己又是如何考虑解决的.</p>
-<p>拿我前面那个桌宠项目来说, 面试官除了问基本的项目逻辑外, 着重问了是否关注过程序的性能优化, 如何优化渲染过程中 CPU, 内存, GPU 的占用问题, 如何提高渲染的性能. 不过我没有系统性学习过, 对这些内容只能尽量答一些, 并且有些方面我也确实从没考虑过 (例如内存占用, 桌宠占用太小完全没考虑过).</p>
-<p>感觉还是挺注重程序性能的, 可能是游戏测开的原因?</p>
-<p>这部分内容太自由了, 都是思想上的交流, 可参考性很低, 比较看面试官, 认真回答自己的思考结果就好了.</p>
-<h3 id="场景题"><a href="#场景题" class="headerlink" title="场景题"></a>场景题</h3><p>聊完简历上的内容之后, 还是来了道场景题.</p>
-<p>具体的场景就不说了, 抽象一下就是, 有一群人, 他们之间存在好友关系, 假设这群人一定可以被划分成两个集合, 并且每个集合内的人互相不存在好友关系, 要如何实现这个划分过程.</p>
-<p>害, 说实话我一开始毫无头绪, 然后想了半天给了一个时间和空间复杂度都很高的方法, 显然是不太行的. 之后就是和面试官继续交流, 怎么优化算法. 这期间我乱扯了很多, 但是估计都没找到正道. 最后时间快到了, 我说我感觉暂时想不出来更好的方案了, 面试官也就结束这部分了.</p>
-<p>感觉这部分拉了, 自己平时确实也没怎么关注一些这样的算法问题. 不过就算不知道也要积极的说出自己的想法, 和面试官交流, 让面试官看到你解决问题的过程.</p>
-<p>(事后了解了一下这玩意叫二分图, 所有的顶点可以被划分为两个独立的集合, 使得每条边的两个顶点分别属于不同的集合. 其实挺简单的, 但是没办法, 面试的时候还完全没看图论相关内容.)</p>
-<h3 id="复试尾声"><a href="#复试尾声" class="headerlink" title="复试尾声"></a>复试尾声</h3><p>最后也是有经典的反问过程, 不过这次总结了一面的经验, 提前想好了要问些啥, 倒是得到了一些自己想要了解的内容. 比如开发语言和用的技术, 项目管理制度啥的. 提前准备一下就能趁着这个机会向面试官了解一下自己意向工作的地方如何.</p>
-<h2 id="HR-面试"><a href="#HR-面试" class="headerlink" title="HR 面试"></a>HR 面试</h2><p>大概隔了一周时间, 终于收到三面邀请, 差点以为要挂了<del>二面太拉了</del>.</p>
-<p>这一面是非技术面, 上来自我介绍一下, 然后主要是人事和你聊聊天, 问问你的个人情况, 现在在做的内容, 看看你对工作的态度, 面对问题的解决思路, 确认一下你的个人信息和工作意向, 比较轻松的氛围, 注意一下言谈举止就好.</p>
-<p>时间也不长, 不到半小时就结束了, 这一面基本就是走走流程, 不出意外面完等后续就好.</p>
-<p><del>个人认为, 只要不和面试官打起来这一面都不至于挂.</del></p>
-<h2 id="后记"><a href="#后记" class="headerlink" title="后记"></a>后记</h2><p>三面之后大概一周就能收到人事发来的 Offer 了, 需要在系统或者邮件里确认接受即可, 具体的入职事项可以和跟自己对接的 HR 进行沟通了解.</p>
-<p>总结一下整个面试的话, 确实是投的早加运气好吧, 感觉有这么一些比较令面试官满意的地方:</p>
-<ul>
-<li>一面两道手撕很顺畅<del>甚至面试官说我写挺快的?</del></li>
-<li>然后简历里有一个面试官刚好比较感兴趣的项目. 感觉这个是最重要的, 有一个对口的项目真的很加分.</li>
-</ul>
-<p>当然由于准备不充分, 也存在很多问题, 包括但不限于:</p>
-<ul>
-<li>八股完全没看, 全凭记忆回答.</li>
-<li>也没好好复习自己的项目内容, 问的时候很多东西自己也记不起来当时咋写的了.</li>
-<li>场景题也答的一塌糊涂, 刚开始一点思路都无, 也是自己平常这方面接触太少.</li>
-<li>没准备一个良好的自我介绍, 老是等着面试官被动提问.</li>
-<li>等等等等...</li>
-</ul>
-<p>通过面试才能知道自己有很多需要提升的地方, 应该朝着哪些方面提升自己, 也只有不断面试才能消除自己对面试的紧张感, 让自己能够在面试中充分的展现自己最好的状态.</p>
-<p>最后, 祝各位同学都能顺利通过面试, 收到自己心仪的 Offer~</p>
-<p><img data-src="/static/image/tencent-intership-interview/sign_img.png" alt="tencent_offer"></p>
-]]></content>
-      <categories>
-        <category>经验分享</category>
-      </categories>
-      <tags>
-        <tag>腾讯</tag>
-        <tag>面经</tag>
-        <tag>实习</tag>
-        <tag>测试开发</tag>
-        <tag>IEG</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>基于 PyTorch 的手写数字分类</title>
     <url>//posts/2022/08/18/wast-dl/</url>
     <content><![CDATA[<p>本篇算是对 <code>pytorch</code> 这一 <code>python</code> 深度学习库神器的入门教程, 以手写数字分类这一经典问题做示例, 来概括一下如何使用 <code>pytorch</code> 来搭建一个自定义的网络结构, 并加以训练.</p>
@@ -3322,6 +3322,49 @@
         <tag>Visual Studio Code</tag>
         <tag>Visual Studio</tag>
         <tag>VS</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>IDM 破解版</title>
+    <url>//posts/2023/05/17/idm-cracked/</url>
+    <content><![CDATA[<p>IDM 破解版, 下载地址: <span class="exturl" data-url="aHR0cHM6Ly93dy1ybS5sYW56b3V0LmNvbS9pZkNUaDB3Zjdxa2I=">IDM-v6.41.11-Repack.zip<i class="fa fa-external-link-alt"></i></span>.</p>
+<p>校验码:</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">MD5: EC358D55F0B1657A3095568747CC5B27</span><br><span class="line">SHA1: 8F544AA6CA37BA181A6D942441CC65C0B448FE42</span><br><span class="line">SHA2-256: 8A6DE19A91AE4644762D89C507946AB8E7D096B39D14A32B42C2FAACF9C442DD</span><br><span class="line">SHA3-256: 0679F2F0EB14C58149380429E1229AED27012A5ABC46347AE4742E3975C59079</span><br></pre></td></tr></table></figure>
+]]></content>
+      <categories>
+        <category>资源分享</category>
+      </categories>
+      <tags>
+        <tag>下载工具</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>Typora 破解版</title>
+    <url>//posts/2023/07/03/typora-cracked/</url>
+    <content><![CDATA[<p>Typora v1.3.8 破解版, 下载地址: <span class="exturl" data-url="aHR0cHM6Ly93dy1ybS5sYW56b3V0LmNvbS9pWmFuNTBuNGF3cGE=">typora-setup-x64.zip<i class="fa fa-external-link-alt"></i></span>.</p>
+<p>安装包安装之后, 将压缩包里的 <code>winmm.dll</code> 文件放到程序安装目录下. 可能会报毒, 需要手动添加信任.</p>
+<p>校验码:</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">MD5: 8AA8CCF545DA329B44E56700C9D2F468</span><br><span class="line">SHA1: A10C3549E148C7C8124AF9A46D4D3882AC86214B</span><br><span class="line">SHA2-256: B997A59F563AD71282CFA99E3B1AD0900E7DE870D27576C5A53D1EC98567900E</span><br><span class="line">SHA3-256: 590592CE225A2D5261B4D2EC892E869E61301ABDCC49D6D78A3AA268A38E1C4D</span><br></pre></td></tr></table></figure>
+]]></content>
+      <categories>
+        <category>资源分享</category>
+      </categories>
+      <tags>
+        <tag>下载工具</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>Windows 10 激活工具</title>
+    <url>//posts/2023/02/27/win10activation/</url>
+    <content><![CDATA[<p>Windows 10 激活工具存档, 下载地址: <span class="exturl" data-url="aHR0cHM6Ly93dy1ybS5sYW56b3V0LmNvbS9pZFJabjBvbTJqdWQ=">W10_Digital_Activation_Program_v1.4.6_Chs.zip<i class="fa fa-external-link-alt"></i></span>.</p>
+<p>校验码:</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">MD5: A7A44635E59CC9C403EBA7873D1B6D0E</span><br><span class="line">SHA1: 13275066B9D3FBFF8F99AA7CDF89D5AC2E94F571</span><br><span class="line">SHA2-256: E44F2F49A0805F3B0B7CB4720B48CFCAEDB3755189ED12CC49F406B425A40296</span><br><span class="line">SHA3-256: 078D7D813914831F4D19757FE98E89F49177C8EC9DEBA4A7FDEEE1083233D890</span><br></pre></td></tr></table></figure>
+]]></content>
+      <categories>
+        <category>资源分享</category>
+      </categories>
+      <tags>
+        <tag>激活工具</tag>
       </tags>
   </entry>
   <entry>
@@ -4062,49 +4105,6 @@
       <tags>
         <tag>NLP</tag>
         <tag>Transformer</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>IDM 破解版</title>
-    <url>//posts/2023/05/17/idm-cracked/</url>
-    <content><![CDATA[<p>IDM 破解版, 下载地址: <span class="exturl" data-url="aHR0cHM6Ly93dy1ybS5sYW56b3V0LmNvbS9pZkNUaDB3Zjdxa2I=">IDM-v6.41.11-Repack.zip<i class="fa fa-external-link-alt"></i></span>.</p>
-<p>校验码:</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">MD5: EC358D55F0B1657A3095568747CC5B27</span><br><span class="line">SHA1: 8F544AA6CA37BA181A6D942441CC65C0B448FE42</span><br><span class="line">SHA2-256: 8A6DE19A91AE4644762D89C507946AB8E7D096B39D14A32B42C2FAACF9C442DD</span><br><span class="line">SHA3-256: 0679F2F0EB14C58149380429E1229AED27012A5ABC46347AE4742E3975C59079</span><br></pre></td></tr></table></figure>
-]]></content>
-      <categories>
-        <category>资源分享</category>
-      </categories>
-      <tags>
-        <tag>下载工具</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>Typora 破解版</title>
-    <url>//posts/2023/07/03/typora-cracked/</url>
-    <content><![CDATA[<p>Typora v1.3.8 破解版, 下载地址: <span class="exturl" data-url="aHR0cHM6Ly93dy1ybS5sYW56b3V0LmNvbS9pWmFuNTBuNGF3cGE=">typora-setup-x64.zip<i class="fa fa-external-link-alt"></i></span>.</p>
-<p>安装包安装之后, 将压缩包里的 <code>winmm.dll</code> 文件放到程序安装目录下. 可能会报毒, 需要手动添加信任.</p>
-<p>校验码:</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">MD5: 8AA8CCF545DA329B44E56700C9D2F468</span><br><span class="line">SHA1: A10C3549E148C7C8124AF9A46D4D3882AC86214B</span><br><span class="line">SHA2-256: B997A59F563AD71282CFA99E3B1AD0900E7DE870D27576C5A53D1EC98567900E</span><br><span class="line">SHA3-256: 590592CE225A2D5261B4D2EC892E869E61301ABDCC49D6D78A3AA268A38E1C4D</span><br></pre></td></tr></table></figure>
-]]></content>
-      <categories>
-        <category>资源分享</category>
-      </categories>
-      <tags>
-        <tag>下载工具</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>Windows 10 激活工具</title>
-    <url>//posts/2023/02/27/win10activation/</url>
-    <content><![CDATA[<p>Windows 10 激活工具存档, 下载地址: <span class="exturl" data-url="aHR0cHM6Ly93dy1ybS5sYW56b3V0LmNvbS9pZFJabjBvbTJqdWQ=">W10_Digital_Activation_Program_v1.4.6_Chs.zip<i class="fa fa-external-link-alt"></i></span>.</p>
-<p>校验码:</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">MD5: A7A44635E59CC9C403EBA7873D1B6D0E</span><br><span class="line">SHA1: 13275066B9D3FBFF8F99AA7CDF89D5AC2E94F571</span><br><span class="line">SHA2-256: E44F2F49A0805F3B0B7CB4720B48CFCAEDB3755189ED12CC49F406B425A40296</span><br><span class="line">SHA3-256: 078D7D813914831F4D19757FE98E89F49177C8EC9DEBA4A7FDEEE1083233D890</span><br></pre></td></tr></table></figure>
-]]></content>
-      <categories>
-        <category>资源分享</category>
-      </categories>
-      <tags>
-        <tag>激活工具</tag>
       </tags>
   </entry>
 </search>
