@@ -718,6 +718,7 @@ function main() {
     const defaultSkin = ASSET_MAPPING[DEFAULT_SKIN] ? DEFAULT_SKIN : Object.keys(ASSET_MAPPING).sort()[0];
     committedSkinName = defaultSkin;
     document.getElementById("current-skinname").textContent = getSkinDisplayName(defaultSkin);
+    requestSkin(defaultSkin);
     render();
 }
 
