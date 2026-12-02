@@ -727,6 +727,7 @@ function main() {
         let link = document.createElement("a");
         link.href = "javascript:void(0);";
         link.textContent = entry.displayName;
+        link.title = entry.key;
         link.setAttribute("data-display-name", entry.displayName);
         link.setAttribute("data-key", entry.key);
         link.onclick = changeSkinHandler;
