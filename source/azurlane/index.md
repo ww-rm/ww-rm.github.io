@@ -38,8 +38,18 @@ type: azurlane-spinepainting
 {% raw %}
 <div class="control-panel">
     <div class="control-item">
+        <button type="button" id="share-preview" class="share-preview-button"
+                title="复制当前预览链接" aria-label="复制当前预览链接">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"></path>
+            </svg>
+        </button>
         <label>当前预览:</label>
         <span id="current-skinname">无</span>
+        <span id="share-status" aria-live="polite"></span>
     </div>
     <div class="control-item">
         <label>动画设置:</label>

@@ -376,6 +376,58 @@ function changeSkinHandler(event) {
     requestSkin(event.currentTarget.getAttribute("data-key"));
 }
 
+function createShareUrl(skinName) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("s", skinName);
+    return url.toString();
+}
+
+async function copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return;
+        } catch (error) {
+            console.warn("Clipboard API 复制失败，尝试备用方式:", error);
+        }
+    }
+
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+
+    let copied = false;
+    try {
+        copied = document.execCommand("copy");
+    } finally {
+        document.body.removeChild(textarea);
+    }
+
+    if (!copied) {
+        throw new Error("浏览器未能复制链接");
+    }
+}
+
+async function sharePreviewHandler() {
+    const status = document.getElementById("share-status");
+    if (!committedSkinName) {
+        status.textContent = "暂无可分享的预览";
+        return;
+    }
+
+    try {
+        await copyTextToClipboard(createShareUrl(committedSkinName));
+        status.textContent = "链接已复制";
+    } catch (error) {
+        console.error("复制预览链接失败:", error);
+        status.textContent = "复制失败，请检查浏览器权限";
+    }
+}
+
 /** canvas 缩放事件 */
 function canvasWheelHandler(event) {
     event.preventDefault();
@@ -721,6 +773,7 @@ function main() {
 
     // 控制面板事件绑定
     animationSelect.onchange = animationSelectChange;
+    document.getElementById("share-preview").onclick = sharePreviewHandler;
     document.getElementsByName("bgcolor").forEach((radio) => {
         radio.onchange = backgroundColorChange;
     })
