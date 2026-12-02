@@ -423,10 +423,10 @@ async function sharePreviewHandler() {
     try {
         await copyTextToClipboard(createShareUrl(committedSkinName));
         const icon = document.querySelector("#share-preview i");
-        icon.className = "fa fa-b fa-check";
+        icon.className = "fa fa-check fa-fw";
         if (shareIconResetTimer) clearTimeout(shareIconResetTimer);
         shareIconResetTimer = setTimeout(() => {
-            icon.className = "fa fa-b fa-share";
+            icon.className = "fa fa-share fa-fw";
             shareIconResetTimer = null;
         }, 1000);
     } catch (error) {
