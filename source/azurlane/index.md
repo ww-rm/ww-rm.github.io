@@ -23,14 +23,14 @@ type: azurlane-spinepainting
 <link rel="stylesheet" href="index.css">
 {% endraw %}
 
-## 舰船列表 (点击舰船选择皮肤)
+## 皮肤列表 (点击名称切换预览)
 
 {% raw %}
 <div class="filter-skin">
-    <label>筛选:</label>
-    <input type="text" id="filter-skin-input" placeholder="输入关键字高亮筛选">
+    <label for="filter-skin-input">筛选:</label>
+    <input type="text" id="filter-skin-input" placeholder="输入中文名称或皮肤 key">
 </div>
-<div id="shipnames-container"></div>
+<div id="skinnames-container"></div>
 {% endraw %}
 
 ## 预览界面 (支持缩放拖动)
@@ -39,11 +39,7 @@ type: azurlane-spinepainting
 <div class="control-panel">
     <div class="control-item">
         <label>当前预览:</label>
-        <span id="current-shipname">无</span>
-    </div>
-    <div class="control-item">
-        <label for="skin-select">皮肤选择:</label>
-        <select id="skin-select"></select>
+        <span id="current-skinname">无</span>
     </div>
     <div class="control-item">
         <label>动画设置:</label>
