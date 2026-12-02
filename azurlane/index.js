@@ -8,7 +8,6 @@ const BGCOLOR_LIGHT = [0.55, 0.77, 0.86, 1];
 
 /** @type {Object<string, {shipName: string, shipChName: string, skinChName: string, prefix: string, spines: Array<Object>}>} */
 let ASSET_MAPPING = null;
-let SHIP_MAPPING = null;
 let ASSET_PREFIX = "/azurlane_spinepainting/";
 let DEFAULT_SKIN = "buli_super";
 
@@ -17,9 +16,6 @@ let canvas = document.getElementById("canvas-spine");
 
 /** @type {HTMLSelectElement} */
 let animationSelect = document.getElementById("animation-select");
-
-/** @type {HTMLSelectElement} */
-let skinSelect = document.getElementById("skin-select");
 
 /** @type {RenderingContext} */
 let context = null;
@@ -190,6 +186,13 @@ function getSpineLayerOrder(skelName) {
     return { M: 1, T: 2, B: 3 }[match[1].toUpperCase()];
 }
 
+function getSkinDisplayName(skinName) {
+    const skin = ASSET_MAPPING[skinName];
+    return skin.skinChName === skin.shipChName
+        ? skin.shipChName
+        : `${skin.shipChName}_${skin.skinChName}`;
+}
+
 /** 加载指定皮肤资源 */
 function loadSkin(skinName) {
     if (!context) return;
@@ -201,7 +204,7 @@ function loadSkin(skinName) {
     }
     if (skinName === requestedSkinName && loadTask && !readySkinCache[skinName]) return;
 
-    const skinDisplayName = `${skinMeta.shipChName}（${skinMeta.skinChName || skinName}）`;
+    const skinDisplayName = getSkinDisplayName(skinName);
 
     if (loadTask) {
         clearInterval(loadTask);
@@ -326,23 +329,6 @@ function loadSkin(skinName) {
     }, 100);
 }
 
-function updateSkinSelect(shipName, selectedSkinName) {
-    const ship = SHIP_MAPPING[shipName];
-    skinSelect.innerHTML = "";
-    const skinNames = ship.skins.slice().sort((a, b) => {
-        const aName = ASSET_MAPPING[a].skinChName || a;
-        const bName = ASSET_MAPPING[b].skinChName || b;
-        return compareAlphabetically(aName, bName) || a.localeCompare(b);
-    });
-    skinNames.forEach(skinName => {
-        const option = document.createElement("option");
-        option.value = skinName;
-        option.textContent = ASSET_MAPPING[skinName].skinChName || skinName;
-        skinSelect.appendChild(option);
-    });
-    skinSelect.value = selectedSkinName;
-}
-
 function commitSkin(skinName) {
     const skinMeta = ASSET_MAPPING[skinName];
     const readySkin = readySkinCache[skinName];
@@ -352,12 +338,11 @@ function commitSkin(skinName) {
     committedSkinName = skinName;
     resize();
     setAnimationList();
-    document.getElementById("current-shipname").textContent = skinMeta.shipChName;
-    updateSkinSelect(skinMeta.shipName, skinName);
+    document.getElementById("current-skinname").textContent = getSkinDisplayName(skinName);
 
     if (readySkin.errorCount > 0) {
         document.getElementById("current-loading").textContent =
-            `已加载 ${skinMeta.shipChName}（${skinMeta.skinChName || skinName}），但有 ${readySkin.errorCount} 项资源异常`;
+            `已加载 ${getSkinDisplayName(skinName)}，但有 ${readySkin.errorCount} 项资源异常`;
     } else {
         document.getElementById("current-loading").textContent = "";
     }
@@ -376,32 +361,9 @@ function requestSkin(skinName) {
     loadSkin(skinName);
 }
 
-/** 选择舰船并更新其皮肤列表 */
-function selectShip(shipName, preferredSkinName) {
-    const ship = SHIP_MAPPING[shipName];
-    if (!ship) {
-        console.error("舰船索引不存在:", shipName);
-        return;
-    }
-
-    const skinName = ship.skins.includes(preferredSkinName)
-        ? preferredSkinName
-        : ship.skins.includes(committedSkinName)
-            ? committedSkinName
-            : ship.skins[0];
-    requestSkin(skinName);
-}
-
-/** 舰船列表点击事件 */
-function changeShipHandler(event) {
-    selectShip(event.currentTarget.getAttribute("data-key"));
-}
-
-/** 皮肤选择事件 */
-function skinSelectChange(event) {
-    const skinName = event.target.value;
-    skinSelect.value = committedSkinName;
-    requestSkin(skinName);
+/** 皮肤列表点击事件 */
+function changeSkinHandler(event) {
+    requestSkin(event.currentTarget.getAttribute("data-key"));
 }
 
 /** canvas 缩放事件 */
@@ -555,24 +517,40 @@ function backgroundColorChange(event) {
 
 /** 皮肤列表筛选事件 */
 function filterSkinInputChange(event) {
-    let text = event.target.value.trim();
-    let links = document.getElementById("shipnames-container").querySelectorAll("a");
-    if (!text) {
-        links.forEach(link => {
-            link.style.backgroundColor = "";
-            link.style.display = "";
-        });
-    } else {
-        links.forEach(link => {
-            if (link.textContent.includes(text)) {
-                link.style.backgroundColor = "lightyellow";
-                link.style.display = "";
-            } else {
-                link.style.backgroundColor = "";
-                link.style.display = "none";
-            }
-        });
-    }
+    const text = event.target.value.trim();
+    const links = Array.from(document.getElementById("skinnames-container").querySelectorAll("a"));
+    const query = text.toLocaleLowerCase("zh-CN");
+    const chineseMatches = new Set(links.filter(link =>
+        link.getAttribute("data-display-name").toLocaleLowerCase("zh-CN").includes(query)
+    ));
+
+    links.forEach(link => {
+        const displayName = link.getAttribute("data-display-name");
+        const matches = !text || (chineseMatches.size > 0
+            ? chineseMatches.has(link)
+            : link.getAttribute("data-key").toLocaleLowerCase("zh-CN").includes(query));
+        link.style.display = matches ? "" : "none";
+        link.textContent = "";
+
+        if (!matches || !text || chineseMatches.size === 0) {
+            link.textContent = displayName;
+            return;
+        }
+
+        const lowerName = displayName.toLocaleLowerCase("zh-CN");
+        let start = 0;
+        let matchIndex = lowerName.indexOf(query, start);
+        while (matchIndex !== -1) {
+            link.appendChild(document.createTextNode(displayName.slice(start, matchIndex)));
+            const highlight = document.createElement("span");
+            highlight.className = "skin-match";
+            highlight.textContent = displayName.slice(matchIndex, matchIndex + text.length);
+            link.appendChild(highlight);
+            start = matchIndex + text.length;
+            matchIndex = lowerName.indexOf(query, start);
+        }
+        link.appendChild(document.createTextNode(displayName.slice(start)));
+    });
 }
 
 function normalizeAssetPrefix(prefix) {
@@ -674,26 +652,21 @@ function main() {
         }
     }
 
-    // 按舰船分组皮肤，并生成按字母排序的舰船列表
-    SHIP_MAPPING = Object.create(null);
-    for (const [skinName, skin] of Object.entries(ASSET_MAPPING)) {
-        if (!SHIP_MAPPING[skin.shipName]) {
-            SHIP_MAPPING[skin.shipName] = {
-                chName: skin.shipChName,
-                skins: []
-            };
-        }
-        SHIP_MAPPING[skin.shipName].skins.push(skinName);
-    }
-
-    let container = document.getElementById("shipnames-container");
-    for (let key of Object.keys(SHIP_MAPPING).sort()) {
-        let value = SHIP_MAPPING[key];
+    // 生成按中文显示名排序的皮肤列表
+    let container = document.getElementById("skinnames-container");
+    const skinEntries = Object.keys(ASSET_MAPPING).map(key => ({
+        key: key,
+        displayName: getSkinDisplayName(key)
+    })).sort((a, b) =>
+        compareAlphabetically(a.displayName, b.displayName) || a.key.localeCompare(b.key)
+    );
+    for (let entry of skinEntries) {
         let link = document.createElement("a");
         link.href = "javascript:void(0);";
-        link.textContent = value.chName;
-        link.setAttribute("data-key", key);
-        link.onclick = changeShipHandler;
+        link.textContent = entry.displayName;
+        link.setAttribute("data-display-name", entry.displayName);
+        link.setAttribute("data-key", entry.key);
+        link.onclick = changeSkinHandler;
         container.appendChild(link);
     }
 
@@ -737,18 +710,14 @@ function main() {
 
     // 控制面板事件绑定
     animationSelect.onchange = animationSelectChange;
-    skinSelect.onchange = skinSelectChange;
     document.getElementsByName("bgcolor").forEach((radio) => {
         radio.onchange = backgroundColorChange;
     })
 
     // 加载一个默认皮肤
     const defaultSkin = ASSET_MAPPING[DEFAULT_SKIN] ? DEFAULT_SKIN : Object.keys(ASSET_MAPPING).sort()[0];
-    const defaultSkinMeta = ASSET_MAPPING[defaultSkin];
     committedSkinName = defaultSkin;
-    document.getElementById("current-shipname").textContent = defaultSkinMeta.shipChName;
-    updateSkinSelect(defaultSkinMeta.shipName, defaultSkin);
-    selectShip(defaultSkinMeta.shipName, defaultSkin);
+    document.getElementById("current-skinname").textContent = getSkinDisplayName(defaultSkin);
     render();
 }
 
